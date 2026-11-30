@@ -125,8 +125,16 @@
             </tbody>
         </table>
         <div class='profileFitnessGoalsUpdate' >
+           
             @if((session('error') || session('message')) && (session('page') == 'fitnessGoals'))
                 <div>
+                    @if ($errors->any())
+                        <div role="alert">
+                            @foreach ($errors->all() as $error)
+                                <p>{{ $error }}</p>
+                            @endforeach
+                        </div>
+                    @endif
                     @if (session('error'))
                         <p role="alert">{{ session('error') }}</p>
                     @endif

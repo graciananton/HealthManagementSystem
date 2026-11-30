@@ -25,7 +25,7 @@ class ValidateProfileFitnessGoals
         }
         catch(ValidationException $e){
             $errors = $e->errors;
-            return redirect()->back()->withErrors($errors)->with('message', 'Health metric added.')->with('page', 'healthMetrics');
+            return redirect()->back()->withErrors($errors)->with('page', 'healthMetrics');
         }
     }
 }
