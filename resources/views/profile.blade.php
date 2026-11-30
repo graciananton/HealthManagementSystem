@@ -56,12 +56,28 @@
             </tbody>
         </table>
         <div class='profileHealthMetricsUpdate' >
+            @if((session('error') || session('message')) && (session('page') == 'healthMetrics'))
+                <div>
+                    @if ($errors->any())
+                        <div role="alert">
+                            @foreach ($errors->all() as $error)
+                                <p>{{ $error }}</p>
+                            @endforeach
+                        </div>
+                    @endif
+                    @if (session('error'))
+                        <p role="alert">{{ session('error') }}</p>
+                    @endif
+
+                    @if (session('message'))
+                        <p role="alert">{{ session('message') }}</p>
+                    @endif
+
+                </div>
+            @endif
+
             <form method='POST' style='display:flex; gap:20px;' action='/healthManagementSystem/public/profile_health_metrics'>
                 @csrf
-                <div>
-                    <label for="metricDate">Date</label>
-                    <input type="date" id="metricDate" name="date" required>
-                </div>
                 <div>
                     <label for="metricWeight">Weight</label>
                     <input type="number" id="metricWeight" name="weight" step="0.01" required>
@@ -109,11 +125,32 @@
             </tbody>
         </table>
         <div class='profileFitnessGoalsUpdate' >
+            @if((session('error') || session('message')) && (session('page') == 'fitnessGoals'))
+                <div>
+                    @if ($errors->any())
+                        <div role="alert">
+                            @foreach ($errors->all() as $error)
+                                <p>{{ $error }}</p>
+                            @endforeach
+                        </div>
+                    @endif
+                    @if (session('error'))
+                        <p role="alert">{{ session('error') }}</p>
+                    @endif
+
+                    @if (session('message'))
+                        <p role="alert">{{ session('message') }}</p>
+                    @endif
+
+                </div>
+            @endif
+
             <form method='POST' style='display:flex; gap:20px;' action='/healthManagementSystem/public/profile_fitness_goals'>
                 @csrf
                 <div>
                     <label for="goalDateSet">Date Set</label>
-                    <input type="date" id="goalDateSet" name="dateSet" required>
+                    <input type="hidden" name="dateSet" value="{{ now()->setTimezone('America/Toronto')->toDateString() }}">
+                    <input type="date" id="goalDateSet" value="{{ now()->setTimezone('America/Toronto')->toDateString() }}" disabled required>
                 </div>
                 <div>
                     <label for="goalDateGoal">Goal Date</label>

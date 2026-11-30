@@ -63,5 +63,35 @@ class ProfileService
             return redirect()->back()->with('error', 'Unable to update.');
         }
     }
+    public function storeProfileHealthMetrics(Request $request){
+        return DB::insert(
+            'INSERT INTO "HealthMetrics"
+                ("ProfileId", "Date", "Weight", "Height", "HeartRate", "FatPercentage")
+             VALUES (?, ?, ?, ?, ?, ?)',
+            [
+                $request->session()->get('profileId'),
+                now()->setTimezone('America/Toronto')->toDateString(),
+                $request->input('weight'),
+                $request->input('height'),
+                $request->input('heartRate'),
+                $request->input('fatPercentage'),
+            ]
+        );
+    }
+    public function storeProfileFitnessGoals(Request $request){
+        return DB::insert(
+            'INSERT INTO "FitnessGoals"
+                ("ProfileId", "FatPercentage", "Weight", "DateSet", "DateGoal")
+             VALUES (?, ?, ?, ?, ?)',
+            [
+                $request->session()->get('profileId'),
+                $request->input('fatPercentage'),
+                $request->input('weight'),
+                $request->input('dateSet'),
+                $request->input('dateGoal'),
+            ]
+        );
+    }
+
 
 }

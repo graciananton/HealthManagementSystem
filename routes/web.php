@@ -88,3 +88,38 @@ Route::post("/profile_info", function(Request $request, ProfileController $Profi
 
     return $ProfileController->storeProfileInfo($request);
 });
+
+Route::post('/profile_health_metrics', function(Request $request, ProfileController $ProfileController){
+    if(!$request->session()->has('role')){
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "member"){
+        abort(403); 
+    }
+
+    $profileId = $request->session()->get('profileId');
+    if (!$profileId) {
+        return redirect('/login');
+    }
+
+    return $ProfileController->storeProfileHealthMetrics($request);
+});
+
+Route::post('/profile_fitness_goals', function(Request $request, ProfileController $ProfileController){
+    if(!$request->session()->has('role')){
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "member"){
+        abort(403); 
+    }
+
+    $profileId = $request->session()->get('profileId');
+    if (!$profileId) {
+        return redirect('/login');
+    }
+
+    return $ProfileController->storeProfileFitnessGoals($request);
+});
+

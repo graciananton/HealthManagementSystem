@@ -44,4 +44,34 @@ class ProfileController extends Controller
 
         return redirect()->back()->with('message', "Successfully updated profile");
     }   
+    public function storeProfileHealthMetrics(Request $request){
+        $result = $this->profileService->storeProfileHealthMetrics($request);
+
+        if($result instanceof RedirectResponse){
+            return $result;
+        }
+
+        if (!$result) {
+            return redirect()->back()->with('error', 'Unable to add health metric.');
+        }
+
+        return redirect()->back()->with('message', 'Health metric added.')->with('page', 'healthMetrics');
+
+    }
+
+    public function storeProfileFitnessGoals(Request $request){
+        $result = $this->profileService->storeProfileFitnessGoals($request);
+
+        if($result instanceof RedirectResponse){
+            return $result;
+        }
+
+        if (!$result) {
+            return redirect()->back()->with('error', 'Unable to add fitness goal.');
+        }
+
+        return redirect()->back()->with('message', 'Fitness Goal added.')->with('page', 'fitnessGoals');
+
+    }
+
 }
