@@ -125,6 +125,10 @@
             </tbody>
         </table>
         <div class='profileFitnessGoalsUpdate' >
+            @php
+            print_r($errors);
+            print_r(session('error'));
+            @endphp
             @if((session('error') || session('message')) && (session('page') == 'fitnessGoals'))
                 <div>
                     @if ($errors->any())
