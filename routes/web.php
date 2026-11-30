@@ -105,7 +105,6 @@ Route::post('/profile_health_metrics', function(Request $request, ProfileControl
     if (!$profileId) {
         return redirect('/login');
     }
-
     return $ProfileController->storeProfileHealthMetrics($request);
 })->middleware(ValidateProfileHealthMetrics::class);
 

@@ -3,13 +3,6 @@
         @csrf
         @if((session('error') || session('message')))
             <div>
-                @if ($errors->any())
-                    <div role="alert">
-                        @foreach ($errors->all() as $error)
-                            <p>{{ $error }}</p>
-                        @endforeach
-                    </div>
-                @endif
                 @if (session('error'))
                     <p role="alert">{{ session('error') }}</p>
                 @endif

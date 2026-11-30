@@ -56,7 +56,6 @@ class ProfileController extends Controller
         }
 
         return redirect()->back()->with('message', 'Health metric added.')->with('page', 'healthMetrics');
-
     }
 
     public function storeProfileFitnessGoals(Request $request){
