@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Health Management System</title>
+        <link rel='stylesheet' href='/healthManagementSystem/resources/css/styles.css'>
+    </head>
+    <body>
+        <div class='root'>
+            @include($req)
+        </div>
+    </body>
+</html>

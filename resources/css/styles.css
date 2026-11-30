@@ -1,0 +1,66 @@
+.root{
+    background-color:white;
+    height:99vh;
+    border:0px solid red;
+}
+
+.loginPage{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100%;
+}
+.login{
+    display:flex;
+    flex-direction:column;
+    width:40%;
+    height:65vh;
+    border: 1px solid black;
+    padding: 0px 20px 0px 20px;
+
+}
+.login > div:nth-child(1){
+    flex:1;
+    border:0px solid black;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+.login > div:nth-child(2){
+    flex:6;
+    border:0px solid red;
+}
+.login > div:nth-child(2) form{
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    border:0px solid black;
+}
+.login > div:nth-child(2) form > div{
+    flex:1;
+    border:0px solid blue;
+}
+.login > div:nth-child(2) form > div:has(input[type='submit']){
+    display:flex;
+    align-items:center;
+}
+.login form{
+    min-height:0;
+}
+.login form > div{
+    min-height:0;
+}
+.login input:not([type='radio'], [type='submit']){
+    min-height:0;
+    width:99%;
+    border:1px solid black;
+}
+
+.profile_info form{
+    display:flex;
+    flex-direction:row;
+    border:1px solid red;
+}
+.profile_info form input{
+    display:inline;
+}
