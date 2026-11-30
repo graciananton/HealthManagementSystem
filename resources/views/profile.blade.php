@@ -80,11 +80,11 @@
                 @csrf
                 <div>
                     <label for="metricWeight">Weight</label>
-                    <input type="number" id="metricWeight" name="weight" step="0.01" required>
+                    <input type="number" id="metricWeight" name="weight" step="0.1" required>
                 </div>
                 <div>
                     <label for="metricHeight">Height</label>
-                    <input type="number" id="metricHeight" name="height" step="0.01" required>
+                    <input type="number" id="metricHeight" name="height" step="0.1" required>
                 </div>
                 <div>
                     <label for="metricHeartRate">Heart Rate</label>
@@ -92,7 +92,7 @@
                 </div>
                 <div>
                     <label for="metricFatPercentage">Fat Percentage</label>
-                    <input type="number" id="metricFatPercentage" name="fatPercentage" step="0.01" required>
+                    <input type="number" id="metricFatPercentage" name="fatPercentage" step="0.1" required>
                 </div>
                 <div>
                     <input type="submit" value="Add Health Metric">
@@ -158,11 +158,11 @@
                 </div>
                 <div>
                     <label for="goalWeight">Weight</label>
-                    <input type="number" id="goalWeight" name="weight" step="0.01" required>
+                    <input type="number" id="goalWeight" name="weight" step="0.1" required>
                 </div>
                 <div>
                     <label for="goalFatPercentage">Fat Percentage</label>
-                    <input type="number" id="goalFatPercentage" name="fatPercentage" step="0.01" required>
+                    <input type="number" id="goalFatPercentage" name="fatPercentage" step="0.1" required>
                 </div>
                 <div>
                     <input type="submit" value="Add Fitness Goal">
