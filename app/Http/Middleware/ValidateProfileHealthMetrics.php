@@ -21,8 +21,8 @@ class ValidateProfileHealthMetrics
             return $next($request);
         }
         catch(ValidationException $e){
-            $errors = $e->errors;
-            return redirect()->back()->withErrors($errors)->with('page', 'healthMetrics');
+            $errors = $e->errors();
+            return redirect()->back()->withErrors($errors)->with('page', 'healthMetrics')->withInput();
         }
     }
 }

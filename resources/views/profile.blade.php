@@ -1,3 +1,7 @@
+@php
+    $healthMetricsHasError = session('page') === 'healthMetrics' && ($errors->any() || session()->has('error'));
+    $fitnessGoalsHasError = session('page') === 'fitnessGoals' && ($errors->any() || session()->has('error'));
+@endphp
 <div class='profile'>
     <div class='profile_info'>
         <h2>Profile Information</h2>
@@ -56,7 +60,7 @@
             </tbody>
         </table>
         <div class='profileHealthMetricsUpdate' >
-            @if((session('error') || session('message')) && (session('page') == 'healthMetrics'))
+            @if ($healthMetricsHasError || (session('page') === 'healthMetrics' && session('message')))
                 <div>
                     @if ($errors->any())
                         <div role="alert">
@@ -80,19 +84,19 @@
                 @csrf
                 <div>
                     <label for="metricWeight">Weight</label>
-                    <input type="number" id="metricWeight" name="weight" step="0.1" required>
+                    <input type="number" id="metricWeight" name="weight" step="0.1" @if ($healthMetricsHasError) value="{{ old('weight') }}" @endif required>
                 </div>
                 <div>
                     <label for="metricHeight">Height</label>
-                    <input type="number" id="metricHeight" name="height" step="0.1" required>
+                    <input type="number" id="metricHeight" name="height" step="0.1" @if ($healthMetricsHasError) value="{{ old('height') }}" @endif required>
                 </div>
                 <div>
                     <label for="metricHeartRate">Heart Rate</label>
-                    <input type="number" id="metricHeartRate" name="heartRate" step="1" min="1" required>
+                    <input type="number" id="metricHeartRate" name="heartRate" step="1" min="1" @if ($healthMetricsHasError) value="{{ old('heartRate') }}" @endif required>
                 </div>
                 <div>
                     <label for="metricFatPercentage">Fat Percentage</label>
-                    <input type="number" id="metricFatPercentage" name="fatPercentage" step="0.1" required>
+                    <input type="number" id="metricFatPercentage" name="fatPercentage" step="0.1" @if ($healthMetricsHasError) value="{{ old('fatPercentage') }}" @endif required>
                 </div>
                 <div>
                     <input type="submit" value="Add Health Metric">
@@ -126,21 +130,21 @@
         </table>
         <div class='profileFitnessGoalsUpdate' >
            
-            @if((session('error') || session('message')) && (session('page') == 'fitnessGoals'))
+            @if ($fitnessGoalsHasError || (session('page') === 'fitnessGoals' && session('message')))
                 <div>
                     @if ($errors->any())
-                        <div role="alert">
+                        <div class="alert">
                             @foreach ($errors->all() as $error)
                                 <p>{{ $error }}</p>
                             @endforeach
                         </div>
                     @endif
                     @if (session('error'))
-                        <p role="alert">{{ session('error') }}</p>
+                        <p class="alert">{{ session('error') }}</p>
                     @endif
 
                     @if (session('message'))
-                        <p role="alert">{{ session('message') }}</p>
+                        <p class="alert">{{ session('message') }}</p>
                     @endif
 
                 </div>
@@ -155,15 +159,15 @@
                 </div>
                 <div>
                     <label for="goalDateGoal">Goal Date</label>
-                    <input type="date" id="goalDateGoal" name="dateGoal" required>
+                    <input type="date" id="goalDateGoal" name="dateGoal" @if ($fitnessGoalsHasError) value="{{ old('dateGoal') }}" @endif required>
                 </div>
                 <div>
                     <label for="goalWeight">Weight</label>
-                    <input type="number" id="goalWeight" name="weight" step="0.1" required>
+                    <input type="number" id="goalWeight" name="weight" step="0.1" @if ($fitnessGoalsHasError) value="{{ old('weight') }}" @endif required>
                 </div>
                 <div>
                     <label for="goalFatPercentage">Fat Percentage</label>
-                    <input type="number" id="goalFatPercentage" name="fatPercentage" step="0.1" required>
+                    <input type="number" id="goalFatPercentage" name="fatPercentage" step="0.1" @if ($fitnessGoalsHasError) value="{{ old('fatPercentage') }}" @endif required>
                 </div>
                 <div>
                     <input type="submit" value="Add Fitness Goal">

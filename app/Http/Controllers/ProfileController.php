@@ -55,7 +55,7 @@ class ProfileController extends Controller
             return redirect()->back()->with('error', 'Unable to add health metric.');
         }
 
-        return redirect()->back()->with('message', 'Health metric added.')->with('page', 'healthMetrics');
+        return redirect()->back()->with('message', 'Health metric added.')->with('page', 'healthMetrics')->withInput();
     }
 
     public function storeProfileFitnessGoals(Request $request){
@@ -69,7 +69,7 @@ class ProfileController extends Controller
             return redirect()->back()->with('error', 'Unable to add fitness goal.');
         }
 
-        return redirect()->back()->with('message', 'Fitness Goal added.')->with('page', 'fitnessGoals');
+        return redirect()->back()->with('message', 'Fitness Goal added.')->with('page', 'fitnessGoals')->withInput();
 
     }
 
