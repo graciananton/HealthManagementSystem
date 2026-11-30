@@ -9,11 +9,13 @@ use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
-    public function __construct(private ProfileService $profileService)
+    private ProfileService $profileService;
+    public function __construct(ProfileService $profileService)
     {
+        $this->profileService = $profileService;
     }
 
-    public function view(int|string $profileId)
+    public function viewProfile(int $profileId)
     {
         $profile = $this->profileService->getProfile($profileId);
         abort_if($profile === null, 404);
@@ -24,4 +26,22 @@ class ProfileController extends Controller
             'fitnessGoals' => $this->profileService->getFitnessGoals($profileId),
         ]);
     }
+    public function viewProfileInfo(int $profileId){
+        $profile = $this->profileService->getProfile($profileId);
+        abort_if($profile === null, 404);
+
+        return view('app', [
+            'req' => 'profileInfo',
+            'profile' => $profile,
+        ]);
+    }
+    public function storeProfileInfo(Request $request){
+        $result = $this->profileService->storeProfileInfo($request);
+
+        if($result instanceof RedirectResponse){
+            return $result;
+        }
+
+        return redirect()->back()->with('message', "Successfully updated profile");
+    }   
 }

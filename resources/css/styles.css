@@ -56,11 +56,3 @@
     border:1px solid black;
 }
 
-.profile_info form{
-    display:flex;
-    flex-direction:row;
-    border:1px solid red;
-}
-.profile_info form input{
-    display:inline;
-}

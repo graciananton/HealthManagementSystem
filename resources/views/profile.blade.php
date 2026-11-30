@@ -27,34 +27,7 @@
                 </tr>
             </tbody>
         </table>
-        <form method="post">
-            @csrf
-            <label for="FirstName">First Name</label>
-            <input id="FirstName" name="FirstName" type="text" maxlength="100" required>
-
-            <label for="LastName">Last Name</label>
-            <input id="LastName" name="LastName" type="text" maxlength="100" required>
-
-            <label for="EmailAddress">Email Address</label>
-            <input id="EmailAddress" name="EmailAddress" type="email" maxlength="100" required>
-
-            <label for="DateOfBirth">Date of Birth</label>
-            <input id="DateOfBirth" name="DateOfBirth" type="date" required>
-
-            <label for="Gender">Gender</label>
-            <input id="Gender" name="Gender" type="text" maxlength="1" required>
-
-            <label for="AreaCode">Area Code</label>
-            <input id="AreaCode" name="AreaCode" type="text" maxlength="3" required>
-
-            <label for="LocalNumber">Local Number</label>
-            <input id="LocalNumber" name="LocalNumber" type="text" maxlength="7" required>
-
-            <label for="Role">Role</label>
-            <input id="Role" name="Role" type="text" readonly>
-
-            <button type="submit">Update Profile</button>
-        </form>
+        <a href='/healthManagementSystem/public/profile_info'>Update Profile Info</a>
     </div>
     <div class='health_metrics'>
         <h2>Health Metrics</h2>
@@ -82,6 +55,34 @@
                 @endforelse
             </tbody>
         </table>
+        <div class='profileHealthMetricsUpdate' >
+            <form method='POST' style='display:flex; gap:20px;' action='/healthManagementSystem/public/profile_health_metrics'>
+                @csrf
+                <div>
+                    <label for="metricDate">Date</label>
+                    <input type="date" id="metricDate" name="date" required>
+                </div>
+                <div>
+                    <label for="metricWeight">Weight</label>
+                    <input type="number" id="metricWeight" name="weight" step="0.01" required>
+                </div>
+                <div>
+                    <label for="metricHeight">Height</label>
+                    <input type="number" id="metricHeight" name="height" step="0.01" required>
+                </div>
+                <div>
+                    <label for="metricHeartRate">Heart Rate</label>
+                    <input type="number" id="metricHeartRate" name="heartRate" step="1" min="1" required>
+                </div>
+                <div>
+                    <label for="metricFatPercentage">Fat Percentage</label>
+                    <input type="number" id="metricFatPercentage" name="fatPercentage" step="0.01" required>
+                </div>
+                <div>
+                    <input type="submit" value="Add Health Metric">
+                </div>
+            </form>
+        </div>
     </div>
     <div class='fitness_goals'>
         <h2>Fitness Goals</h2>
@@ -107,5 +108,29 @@
                 @endforelse
             </tbody>
         </table>
+        <div class='profileFitnessGoalsUpdate' >
+            <form method='POST' style='display:flex; gap:20px;' action='/healthManagementSystem/public/profile_fitness_goals'>
+                @csrf
+                <div>
+                    <label for="goalDateSet">Date Set</label>
+                    <input type="date" id="goalDateSet" name="dateSet" required>
+                </div>
+                <div>
+                    <label for="goalDateGoal">Goal Date</label>
+                    <input type="date" id="goalDateGoal" name="dateGoal" required>
+                </div>
+                <div>
+                    <label for="goalWeight">Weight</label>
+                    <input type="number" id="goalWeight" name="weight" step="0.01" required>
+                </div>
+                <div>
+                    <label for="goalFatPercentage">Fat Percentage</label>
+                    <input type="number" id="goalFatPercentage" name="fatPercentage" step="0.01" required>
+                </div>
+                <div>
+                    <input type="submit" value="Add Fitness Goal">
+                </div>
+            </form>
+        </div>
     </div>
 </div>

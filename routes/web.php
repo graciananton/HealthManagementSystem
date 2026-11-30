@@ -51,6 +51,40 @@ Route::get('/profile', function (Request $request, ProfileController $ProfileCon
         return redirect('/login');
     }
 
-    return $ProfileController->view($profileId);
+    return $ProfileController->viewProfile($profileId);
 
 })->name('profile');
+
+Route::get("/profile_info", function(Request $request, ProfileController $ProfileController){
+    if(!$request->session()->has('role')){
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "member"){
+        abort(403); 
+    }
+
+    $profileId = $request->session()->get('profileId');
+    if (!$profileId) {
+        return redirect('/login');
+    }
+
+    return $ProfileController->viewProfileInfo($profileId);
+});
+
+Route::post("/profile_info", function(Request $request, ProfileController $ProfileController){
+    if(!$request->session()->has('role')){
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "member"){
+        abort(403); 
+    }
+
+    $profileId = $request->session()->get('profileId');
+    if (!$profileId) {
+        return redirect('/login');
+    }
+
+    return $ProfileController->storeProfileInfo($request);
+});

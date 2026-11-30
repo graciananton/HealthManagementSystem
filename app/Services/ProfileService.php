@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class ProfileService
 {
-    public function getProfile(int|string $profileId): ?object
+    public function getProfile(int $profileId): ?object
     {
         return DB::selectOne(
             'SELECT "ProfileId", "FirstName", "LastName", "EmailAddress", "DateOfBirth", "Gender", "AreaCode", "LocalNumber", "Role"
@@ -16,7 +18,7 @@ class ProfileService
         );
     }
 
-    public function getHealthMetrics(int|string $profileId): array
+    public function getHealthMetrics(int $profileId): array
     {
         return DB::select(
             'SELECT "Date", "Weight", "Height", "HeartRate", "FatPercentage"
@@ -27,7 +29,7 @@ class ProfileService
         );
     }
 
-    public function getFitnessGoals(int|string $profileId): array
+    public function getFitnessGoals(int $profileId): array
     {
         return DB::select(
             'SELECT "DateSet", "DateGoal", "Weight", "FatPercentage"
@@ -36,6 +38,30 @@ class ProfileService
              ORDER BY "DateSet" DESC',
             [$profileId]
         );
+    }
+    public function storeProfileInfo(Request $request){
+        try{
+            return DB::update(
+                'UPDATE "Profile" SET "DateOfBirth" = ?, "FirstName" = ?, "LastName" = ?, "EmailAddress" = ?,
+                    "Gender" = ?, "AreaCode" = ?, "LocalNumber" = ?
+                WHERE "ProfileId" = ?',
+                [
+                    $request->input('dateOfBirth'),
+                    $request->input('firstName'),
+                    $request->input('lastName'),
+                    $request->input('emailAddress'),
+                    $request->input('gender'),
+                    $request->input('areaCode'),
+                    $request->input('localNumber'),
+                    $request->session()->get('profileId'),
+                ]
+            );
+
+            return true;
+        }
+        catch(Exception $e){
+            return redirect()->back()->with('error', 'Unable to update.');
+        }
     }
 
 }
