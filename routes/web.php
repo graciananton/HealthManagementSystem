@@ -3,9 +3,12 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Middleware\ValidateInput;
 use App\Http\Middleware\ValidateSignup;
 use App\Http\Middleware\ValidateLogin;
+use App\Http\Middleware\ValidateProfileHealthMetrics;
+use App\Http\Middleware\ValidateProfileInfo;
+use App\Http\Middleware\ValidateProfileFitnessGoals;
+
 use App\Services\AuthenticationService;
 use Illuminate\Http\Request;
 
@@ -19,7 +22,7 @@ Route::get('/signup', function(Request $request) {
         'req'=>'signup', 
         'request' => $request,
     ]);
-})->middleware(ValidateInput::class)->name('signup');
+});
 
 Route::post('/signup', function(Request $request, AuthenticationController $AuthenticationController) {
     return $AuthenticationController->saveUser($request);
@@ -30,7 +33,7 @@ Route::get('/login', function(Request $request) {
         'req' => 'login',
         'request' => $request,
     ]);
-})->middleware(ValidateInput::class)->name('login');
+});
 
 Route::post('/login', function(Request $request, AuthenticationController $AuthenticationController) {
     return $AuthenticationController->checkUser($request);
@@ -87,7 +90,7 @@ Route::post("/profile_info", function(Request $request, ProfileController $Profi
     }
 
     return $ProfileController->storeProfileInfo($request);
-});
+})->middleware(ValidateProfileInfo::class);
 
 Route::post('/profile_health_metrics', function(Request $request, ProfileController $ProfileController){
     if(!$request->session()->has('role')){
@@ -104,7 +107,7 @@ Route::post('/profile_health_metrics', function(Request $request, ProfileControl
     }
 
     return $ProfileController->storeProfileHealthMetrics($request);
-});
+})->middleware(ValidateProfileHealthMetrics::class);
 
 Route::post('/profile_fitness_goals', function(Request $request, ProfileController $ProfileController){
     if(!$request->session()->has('role')){
@@ -121,5 +124,5 @@ Route::post('/profile_fitness_goals', function(Request $request, ProfileControll
     }
 
     return $ProfileController->storeProfileFitnessGoals($request);
-});
+})->middleware(ValidateProfileFitnessGoals::class);
 
