@@ -14,20 +14,11 @@ class SubscriptionController extends Controller
         $this->SubscriptionService = $SubscriptionService;
     }   
 
-    public function viewClasses()
+    public function viewSubscriptions()
     {
-        $classes = $this->SubscriptionService->getClasses();
+        $subscriptions = $this->SubscriptionService->getSubscriptions();
 
-        return view("app", ['req' => 'classes', 'classes' => $classes]);
-    }
-
-    public function registerClass(Request $request): RedirectResponse
-    {
-        return $this->SubscriptionService->registerClass($request);
-    }
-    public function deleteClass(Request $request): RedirectResponse
-    {
-        return $this->SubscriptionService->deleteClass($request);
+        return view("app", ['req' => 'subscriptions', 'subscriptions' => $subscriptions]);
     }
 
 }

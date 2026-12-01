@@ -111,7 +111,7 @@ Route::get('/profile', function (Request $request, ProfileController $ProfileCon
 
 })->name('profile');
 
-Route::get('/subscriptions', function (Request $request, RegisterController $RegisterController) {
+Route::get('/subscriptions', function (Request $request, SubscriptionController $SubscriptionController) {
     if(!$request->session()->has('role')){
         return redirect('/login');
     }
@@ -126,7 +126,7 @@ Route::get('/subscriptions', function (Request $request, RegisterController $Reg
     }
 
     return $SubscriptionController->viewSubscriptions();
-})->name('classes');
+})->name('subscriptions');
 
 Route::get("/profile_info", function(Request $request, ProfileController $ProfileController){
     if(!$request->session()->has('role')){
