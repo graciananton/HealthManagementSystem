@@ -9,7 +9,8 @@
             @endif
         </div>
     @endif
-
+    <br/>
+   
     <table>
         <thead>
             <tr>
@@ -22,12 +23,10 @@
             @if (count($subscriptions) > 0)
                 @foreach ($subscriptions as $subscription)
                     <tr>
-                        <td>{{$subscription->ProfileId}}</td>
-                        <td>{{$subscription->SubscriptionId}}</td>
                         <td>{{ $subscription->Category }}</td>
                         <td>{{ $subscription->ReleaseFrequency }}</td>
                         <td>
-                            <form method="POST" action="/subscriptions">
+                            <form method="POST" action="/healthManagementSystem/public/subscriptions">
                                 @csrf
                                 <input type="hidden" name="subscriptionId" value="{{ $subscription->SubscriptionId }}">
                                 @if ($subscription->ProfileId === null)
@@ -48,4 +47,5 @@
             @endif
         </tbody>
     </table>
+    <p>Each Subscription has a fixed cost of $5 that is billed bi-weekly.</p>
 </div>

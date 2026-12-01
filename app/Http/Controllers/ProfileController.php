@@ -14,7 +14,6 @@ class ProfileController extends Controller
     {
         $this->profileService = $profileService;
     }
-
     public function viewProfile(int $profileId)
     {
         $profile = $this->profileService->getProfile($profileId);

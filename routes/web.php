@@ -128,6 +128,41 @@ Route::get('/subscriptions', function (Request $request, SubscriptionController 
     return $SubscriptionController->viewSubscriptions();
 })->name('subscriptions');
 
+Route::put('/subscriptions', function (Request $request, SubscriptionController $SubscriptionController) {
+    if(!$request->session()->has('role')){
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "member"){
+        abort(403);
+    }
+
+    $profileId = $request->session()->get('profileId');
+    if (!$profileId) {
+        return redirect('/login');
+    }
+
+    return $SubscriptionController->storeSubscription($request);
+});
+
+Route::delete('/subscriptions', function (Request $request, SubscriptionController $SubscriptionController) {
+    if(!$request->session()->has('role')){
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "member"){
+        abort(403);
+    }
+
+    $profileId = $request->session()->get('profileId');
+    if (!$profileId) {
+        return redirect('/login');
+    }
+
+    return $SubscriptionController->deleteSubscription($request);
+});
+
+
 Route::get("/profile_info", function(Request $request, ProfileController $ProfileController){
     if(!$request->session()->has('role')){
         return redirect('/login');
