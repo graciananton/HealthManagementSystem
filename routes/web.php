@@ -9,7 +9,7 @@ use App\Http\Middleware\ValidateLogin;
 use App\Http\Middleware\ValidateProfileHealthMetrics;
 use App\Http\Middleware\ValidateProfileInfo;
 use App\Http\Middleware\ValidateProfileFitnessGoals;
-
+use App\Http\Controllers\SubscriptionController;
 use App\Services\AuthenticationService;
 use Illuminate\Http\Request;
 
