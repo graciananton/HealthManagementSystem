@@ -50,11 +50,13 @@
                 <form method="POST" action="/healthManagementSystem/public/class">
                     @csrf
                     <input type="hidden" name="classId" value="{{ $class->ClassId }}">
-                    @if (session()->has('error'))
-                        <p class="alert" role="alert">{{ session('error') }}</p>
-                    @endif
-                    @if (session()->has('message'))
-                        <p role="status">{{ session('message') }}</p>
+                    @if ((string) session('classId') === (string) $class->ClassId)
+                        @if (session()->has('error'))
+                            <p class="alert" role="alert">{{ session('error') }}</p>
+                        @endif
+                        @if (session()->has('message'))
+                            <p role="status">{{ session('message') }}</p>
+                        @endif
                     @endif
                     <button type="submit">Register for this class</button>
                 </form>

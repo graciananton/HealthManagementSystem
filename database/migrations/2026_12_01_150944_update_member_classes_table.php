@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('MemberClasses', function (Blueprint $table) {
-            //
+            $table->dropPrimary(['ProfileId', 'ClassId']);
         });
     }
 
@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('MemberClasses', function (Blueprint $table) {
-            //
+            $table->primary(['ProfileId', 'ClassId']);
         });
     }
 };

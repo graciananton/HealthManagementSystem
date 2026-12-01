@@ -18,7 +18,7 @@ class RegisterController extends Controller
     {
         $classes = $this->RegisterService->getClasses();
 
-        return view("classes", ['classes' => $classes]);
+        return view("app", ['req' => 'classes', 'classes' => $classes]);
     }
 
     public function registerClass(Request $request): RedirectResponse

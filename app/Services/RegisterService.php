@@ -43,12 +43,60 @@ class RegisterService
             $classId = $request->input('classId');
             
             $result = DB::select(
-                'SELECT "ClassId" FROM "Classes" WHERE "ClassId" = ? LIMIT 1',
+                'SELECT * FROM "Classes" WHERE "ClassId" = ? LIMIT 1',
                 [$classId]
             );
 
+
             if(count($result) < 1){
-                return redirect()->back()->with('error', 'Class not found.');
+                return redirect()->back()
+                    ->with('error', 'Class not found.')
+                    ->with('classId', $classId);
+            }
+            // at this point, I have the class
+
+            $result = $result[0];
+            
+            $canInsert = false;
+            if($result->TypeOfSession == "Personal"){
+                $canInsert = true;
+            }
+            else if($result->TypeOfSession == "Group"){
+                // use < comparison since we haven't inserted it, yet, if it one lower than the capacity, then it will be = when we insert
+                $result = DB::select(
+                    '
+                    SELECT CASE
+                            WHEN (
+                                SELECT COUNT(*)
+                                FROM "MemberClasses" AS mc
+                                WHERE mc."ClassId" = c."ClassId"
+                            ) < r."Capacity" THEN \'good\'
+                            ELSE \'bad\'
+                        END AS "result"
+                    FROM "Classes" AS c
+                    INNER JOIN "Rooms" AS r ON r."RoomId" = c."RoomId"
+                    WHERE c."ClassId" = ?
+                    ', [$classId]
+                );
+                //echo "Hello";
+                //dd($result);
+
+                //throw new \Exception(print_r($result));
+
+                $result = $result[0];
+                
+                if($result->result == 'good'){
+                    $canInsert = true;
+                }
+                else{
+                    $canInsert = false;
+                }
+            }
+            
+            if(!$canInsert){
+                return redirect()->back()
+                    ->with('error', 'Cannot access session, filled session')
+                    ->with('classId', $classId);
             }
 
             $inserted = DB::insert(
@@ -57,15 +105,18 @@ class RegisterService
             );
 
             if ($inserted) {
-                return redirect()->back()->with('message', 'Registered for this class');
+                return redirect()->back()
+                    ->with('message', 'Registered successfully')
+                    ->with('classId', $classId);
             }
-
-            return redirect()->back()->with('error', 'Unable to register for this class. Please try again.');
+        }
+        catch(QueryException $e){
+            // violates primary key constraint
+            return redirect()->back()->with('error', $e->getMessage())->with('classId', $classId);
         }
         catch (Throwable $e) {
-            report($e);
 
-            return redirect()->back()->with('error', 'Unable to register for this class. Please try again.');
+            return redirect()->back()->with('error', $e->getMessage())->with('classId', $classId);
         }
     }
 }

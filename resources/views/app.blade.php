@@ -8,6 +8,8 @@
         <div class='root'>
             @include("nav")
             @include($req)
+            
         </div>
+        <br/><br/><br/><br/>
     </body>
 </html>
