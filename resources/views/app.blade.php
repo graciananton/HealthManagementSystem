@@ -6,6 +6,7 @@
     </head>
     <body>
         <div class='root'>
+            @include("nav")
             @include($req)
         </div>
     </body>

@@ -74,7 +74,7 @@
                     @endif
 
                     @if (session('message'))
-                        <p role="alert">{{ session('message') }}</p>
+                        <p role="message">{{ session('message') }}</p>
                     @endif
 
                 </div>
@@ -144,7 +144,7 @@
                     @endif
 
                     @if (session('message'))
-                        <p class="alert">{{ session('message') }}</p>
+                        <p class="message">{{ session('message') }}</p>
                     @endif
 
                 </div>

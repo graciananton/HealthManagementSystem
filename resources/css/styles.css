@@ -58,3 +58,6 @@
 .alert, .alert p{
     color:red;
 }
+.message{
+    color:green;
+}

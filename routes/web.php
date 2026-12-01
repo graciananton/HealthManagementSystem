@@ -3,6 +3,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RegisterController;
 use App\Http\Middleware\ValidateSignup;
 use App\Http\Middleware\ValidateLogin;
 use App\Http\Middleware\ValidateProfileHealthMetrics;
@@ -39,6 +40,24 @@ Route::post('/login', function(Request $request, AuthenticationController $Authe
     return $AuthenticationController->checkUser($request);
 })->middleware(ValidateLogin::class);
 
+
+Route::get('/registerClasses', function (Request $request, RegisterController $RegisterController) {
+    if(!$request->session()->has('role')){
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "member"){
+        abort(403); 
+    }
+
+    $profileId = $request->session()->get('profileId');
+    if (!$profileId) {
+        return redirect('/login');
+    }
+
+    return $RegisterController->viewRegisterClasses();
+
+})->name('registerClasses');
 
 Route::get('/profile', function (Request $request, ProfileController $ProfileController) {
     if(!$request->session()->has('role')){
