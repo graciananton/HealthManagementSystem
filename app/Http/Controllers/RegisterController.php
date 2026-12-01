@@ -3,16 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Services\RegisterService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class RegisterController extends Controller
-{
-    public function __construct(private RegisterService $registerService)
+{   
+    private RegisterService $RegisterService;
+    public function __construct(RegisterService $RegisterService)
     {
-        
+        $this->RegisterService = $RegisterService;
+    }   
+
+    public function viewClasses()
+    {
+        $classes = $this->RegisterService->getClasses();
+
+        return view("classes", ['classes' => $classes]);
     }
 
-    public function viewRegisterClasses()
+    public function registerClass(Request $request): RedirectResponse
     {
-        
+        return $this->RegisterService->registerClass($request);
     }
 }

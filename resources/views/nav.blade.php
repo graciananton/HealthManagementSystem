@@ -5,8 +5,8 @@
 @if ($role)
     <div class="nav">
         @if ($role === 'member')
-            <a href="/profile">Profile</a>
-            <a href="/register">Register</a>
+            <a href="/healthManagementSystem/public/profile">Profile</a>
+            <a href="/healthManagementSystem/public/classes">Classes</a>
         @elseif ($role === 'trainer')
         @elseif ($role === 'administrator')
         @endif

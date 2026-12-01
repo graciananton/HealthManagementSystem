@@ -41,7 +41,7 @@ Route::post('/login', function(Request $request, AuthenticationController $Authe
 })->middleware(ValidateLogin::class);
 
 
-Route::get('/registerClasses', function (Request $request, RegisterController $RegisterController) {
+Route::get('/classes', function (Request $request, RegisterController $RegisterController) {
     if(!$request->session()->has('role')){
         return redirect('/login');
     }
@@ -55,9 +55,25 @@ Route::get('/registerClasses', function (Request $request, RegisterController $R
         return redirect('/login');
     }
 
-    return $RegisterController->viewRegisterClasses();
+    return $RegisterController->viewClasses();
+})->name('classes');
 
-})->name('registerClasses');
+Route::post('/class', function (Request $request, RegisterController $RegisterController) {
+    if(!$request->session()->has('role')){
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "member"){
+        abort(403);
+    }
+
+    $profileId = $request->session()->get('profileId');
+    if (!$profileId) {
+        return redirect('/login');
+    }
+
+    return $RegisterController->registerClass($request);
+});
 
 Route::get('/profile', function (Request $request, ProfileController $ProfileController) {
     if(!$request->session()->has('role')){
