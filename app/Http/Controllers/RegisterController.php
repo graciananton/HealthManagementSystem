@@ -25,4 +25,9 @@ class RegisterController extends Controller
     {
         return $this->RegisterService->registerClass($request);
     }
+    public function deleteClass(Request $request): RedirectResponse
+    {
+        return $this->RegisterService->deleteClass($request);
+    }
+
 }

@@ -13,7 +13,7 @@ class ValidateProfileInfo
             'firstName'    => 'required|string|max:100',
             'lastName'     => 'required|string|max:100',
             'dateOfBirth'  => 'required|date|before_or_equal:today',
-            'emailAddress' => 'required|email|unique:Profile,EmailAddress',
+            'emailAddress' => 'required|email|exists:Profile,EmailAddress',
             'password'     => 'required|string|min:8|max:72',
             'gender'       => 'required|in:M,F',
             'areaCode'     => 'required|digits:3',

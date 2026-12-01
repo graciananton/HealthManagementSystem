@@ -58,7 +58,7 @@ Route::get('/classes', function (Request $request, RegisterController $RegisterC
     return $RegisterController->viewClasses();
 })->name('classes');
 
-Route::post('/class', function (Request $request, RegisterController $RegisterController) {
+Route::put('/class', function (Request $request, RegisterController $RegisterController) {
     if(!$request->session()->has('role')){
         return redirect('/login');
     }
@@ -74,6 +74,24 @@ Route::post('/class', function (Request $request, RegisterController $RegisterCo
 
     return $RegisterController->registerClass($request);
 });
+Route::delete('/class', function (Request $request, RegisterController $RegisterController) {
+    if(!$request->session()->has('role')){
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "member"){
+        abort(403);
+    }
+
+    $profileId = $request->session()->get('profileId');
+    if (!$profileId) {
+        return redirect('/login');
+    }
+
+    return $RegisterController->deleteClass($request);
+});
+
+
 
 Route::get('/profile', function (Request $request, ProfileController $ProfileController) {
     if(!$request->session()->has('role')){
@@ -92,6 +110,23 @@ Route::get('/profile', function (Request $request, ProfileController $ProfileCon
     return $ProfileController->viewProfile($profileId);
 
 })->name('profile');
+
+Route::get('/subscriptions', function (Request $request, RegisterController $RegisterController) {
+    if(!$request->session()->has('role')){
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "member"){
+        abort(403); 
+    }
+
+    $profileId = $request->session()->get('profileId');
+    if (!$profileId) {
+        return redirect('/login');
+    }
+
+    return $SubscriptionController->viewSubscriptions();
+})->name('classes');
 
 Route::get("/profile_info", function(Request $request, ProfileController $ProfileController){
     if(!$request->session()->has('role')){

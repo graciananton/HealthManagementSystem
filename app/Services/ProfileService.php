@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -41,7 +42,7 @@ class ProfileService
     }
     public function storeProfileInfo(Request $request){
         try{
-            return DB::update(
+            $result = DB::update(
                 'UPDATE "Profile" SET "DateOfBirth" = ?, "FirstName" = ?, "LastName" = ?, "EmailAddress" = ?,
                     "Gender" = ?, "AreaCode" = ?, "LocalNumber" = ?
                 WHERE "ProfileId" = ?',
@@ -56,11 +57,13 @@ class ProfileService
                     $request->session()->get('profileId'),
                 ]
             );
-
-            return true;
+            if ($result == 1) {
+                return redirect()->back()->with('message', "Successfully updated")->withInput();
+            }
+            return redirect()->back()->with('error', "Not updated, try again")->withInput();
         }
-        catch(Exception $e){
-            return redirect()->back()->with('error', 'Unable to update.');
+        catch (QueryException $e) {
+            return redirect()->back()->with('error', 'Unable to update.')->withInput();
         }
     }
     public function storeProfileHealthMetrics(Request $request){

@@ -16,6 +16,7 @@ class RegisterService
                         "Classes"."TypeOfSession",
                         "Classes"."StartTime",
                         "Classes"."EndTime",
+                        "Profile"."ProfileId",
                         "Profile"."FirstName",
                         "Profile"."LastName",
                         "Rooms"."Capacity"
@@ -119,4 +120,45 @@ class RegisterService
             return redirect()->back()->with('error', $e->getMessage())->with('classId', $classId);
         }
     }
+
+    public function deleteClass(Request $request): RedirectResponse
+    {
+        // profileId
+        // classId
+        try{
+            $profileId = session()->get('profileId');
+            $classId = $request->input('classId');
+            
+            $result = DB::select(
+                'SELECT * FROM "Classes" WHERE "ClassId" = ? LIMIT 1',
+                [$classId]
+            );
+
+            //throw new \Exception(print_r($result));
+
+            if($result < 1){
+                return redirect()->back()
+                    ->with('error', 'Class not found.')
+                    ->with('classId', $classId);
+            }
+            // at this point, I have the class
+            
+            $deleted = DB::delete('DELETE FROM "MemberClasses" WHERE "MemberClasses"."ProfileId"=? AND "MemberClasses"."ClassId"=?', [$profileId, $classId]);
+
+            if ($deleted) {
+                return redirect()->back()
+                    ->with('message', 'Deleted Successfully')
+                    ->with('classId', $classId);
+            }
+        }
+        catch(QueryException $e){
+            // violates primary key constraint
+            return redirect()->back()->with('error', $e->getMessage())->with('classId', $classId);
+        }
+        catch (Throwable $e) {
+
+            return redirect()->back()->with('error', $e->getMessage())->with('classId', $classId);
+        }
+    }
+
 }

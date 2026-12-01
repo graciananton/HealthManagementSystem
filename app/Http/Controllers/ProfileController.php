@@ -42,7 +42,7 @@ class ProfileController extends Controller
             return $result;
         }
 
-        return redirect()->back()->with('message', "Successfully updated profile");
+        return redirect()->back()->with('error', "Not Updated")->withInput();
     }   
     public function storeProfileHealthMetrics(Request $request){
         $result = $this->profileService->storeProfileHealthMetrics($request);

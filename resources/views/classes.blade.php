@@ -1,55 +1,55 @@
 <div>
     @php
-        $currentClassId = null;
-        $currentClassIsGroup = false;
-        $filledCounts = [];
+        $classesById = [];
 
         foreach ($classes as $row) {
-            $filledCounts[$row->ClassId] = ($filledCounts[$row->ClassId] ?? 0) + 1;
+            $classId = $row->ClassId;
+
+            if (!isset($classesById[$classId])) {
+                $classesById[$classId] = [
+                    'class' => $row,
+                    'members' => [],
+                ];
+            }
+
+            $classesById[$classId]['members'][] = $row;
         }
     @endphp
 
-    @forelse ($classes as $class)
-        @if ($currentClassId === $class->ClassId)
-            @if ($currentClassIsGroup)
-                <li>{{ $class->FirstName }} {{ $class->LastName }}</li>
-            @endif
+    @if (empty($classesById))
+        <p>No classes found.</p>
+    @else
+        @foreach ($classesById as $classData)
+            @php
+                $class = $classData['class'];
+                $members = $classData['members'];
+                $isGroup = strtolower($class->TypeOfSession) === 'group';
+                $existsIn = false;
 
-            @if ($loop->last)
-                @if ($currentClassIsGroup)
+                foreach ($members as $member) {
+                    if (isset($member->ProfileId) && (string) $member->ProfileId === (string) session('profileId')) {
+                        $existsIn = true;
+                    }
+                }
+            @endphp
+
+            <section>
+                <h2>{{ $class->TypeOfSession }}</h2>
+                <p>Start: {{ $class->StartTime }}</p>
+                <p>End: {{ $class->EndTime }}</p>
+                <p>
+                    Filled: {{ count($members) }} /
+                    {{ $isGroup ? $class->Capacity : 1 }}
+                </p>
+
+                @if ($isGroup)
+                    <h3>Members</h3>
+                    <ul>
+                        @foreach ($members as $member)
+                            <li>{{ $member->FirstName }} {{ $member->LastName }}</li>
+                        @endforeach
                     </ul>
-                @endif
-                </section>
-            @endif
 
-            @continue
-        @endif
-
-        @if ($currentClassId !== null)
-            @if ($currentClassIsGroup)
-                </ul>
-            @endif
-            </section>
-        @endif
-
-        @php
-            $currentClassId = $class->ClassId;
-            $currentClassIsGroup = strtolower($class->TypeOfSession) === 'group';
-        @endphp
-
-        <section>
-            <h2>{{ $class->TypeOfSession }}</h2>
-            <p>Start: {{ $class->StartTime }}</p>
-            <p>End: {{ $class->EndTime }}</p>
-            <p>
-                Filled: {{ $filledCounts[$class->ClassId] }} /
-                {{ $currentClassIsGroup ? $class->Capacity : 1 }}
-            </p>
-
-            @if ($currentClassIsGroup)
-                <form method="POST" action="/healthManagementSystem/public/class">
-                    @csrf
-                    <input type="hidden" name="classId" value="{{ $class->ClassId }}">
                     @if ((string) session('classId') === (string) $class->ClassId)
                         @if (session()->has('error'))
                             <p class="alert" role="alert">{{ session('error') }}</p>
@@ -58,20 +58,24 @@
                             <p role="status">{{ session('message') }}</p>
                         @endif
                     @endif
-                    <button type="submit">Register for this class</button>
-                </form>
-                <h3>Members</h3>
-                <ul>
-                    <li>{{ $class->FirstName }} {{ $class->LastName }}</li>
-            @endif
 
-        @if ($loop->last)
-            @if ($currentClassIsGroup)
-                </ul>
-            @endif
+                    @if ($existsIn)
+                        <form method="POST" action="/healthManagementSystem/public/class">
+                            @csrf
+                            @method('DELETE')
+                            <input type="hidden" name="classId" value="{{ $class->ClassId }}">
+                            <button type="submit" name="register" value="unregister">Unregister for this class</button>
+                        </form>
+                    @else
+                        <form method="POST" action="/healthManagementSystem/public/class">
+                            @csrf
+                            @method('PUT')
+                            <input type="hidden" name="classId" value="{{ $class->ClassId }}">
+                            <button type="submit" name="register" value="register">Register for this class</button>
+                        </form>
+                    @endif
+                @endif
             </section>
-        @endif
-    @empty
-        <p>No classes found.</p>
-    @endforelse
+        @endforeach
+    @endif
 </div>

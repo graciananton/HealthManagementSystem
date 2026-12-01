@@ -7,6 +7,7 @@
         @if ($role === 'member')
             <a href="/healthManagementSystem/public/profile">Profile</a>
             <a href="/healthManagementSystem/public/classes">Classes</a>
+            <a href='/healthManagementSystem/public/subscriptions'>Subscriptions</a>
         @elseif ($role === 'trainer')
         @elseif ($role === 'administrator')
         @endif
