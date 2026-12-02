@@ -1,81 +1,110 @@
-<div>
-    @php
-        $classesById = [];
+    <?php
+    
+    $classesById = [];
 
-        foreach ($classes as $row) {
-            $classId = $row->ClassId;
+    foreach ($classes as $row) {
+        $classId = $row->ClassId;
 
-            if (!isset($classesById[$classId])) {
-                $classesById[$classId] = [
-                    'class' => $row,
-                    'members' => [],
-                ];
-            }
+        if (!isset($classesById[$classId])) {
+            $classesById[$classId] = [
+                'class' => $row,
+                'members' => [],
+            ];
+        }
 
+        if (isset($row->ProfileId)) {
             $classesById[$classId]['members'][] = $row;
         }
-    @endphp
+    }
 
-    @if (empty($classesById))
+    ?>
+    
+    <?php if (empty($classesById)): ?>
         <p>No classes found.</p>
-    @else
-        @foreach ($classesById as $classData)
-            @php
-                $class = $classData['class'];
-                $members = $classData['members'];
-                $isGroup = strtolower($class->TypeOfSession) === 'group';
+    <?php else: ?>
+        <?php foreach ($classesById as $classById): ?>
+            <?php
+            $members = $classById['members'];
+            $class = $classById['class'];
+            ?>
+            <section>
+                <h2>Type Of Session: <?= htmlspecialchars((string) $class->TypeOfSession, ENT_QUOTES, 'UTF-8') ?></h2>
+                <div>Time Interval: <?= htmlspecialchars((string) $class->StartTime, ENT_QUOTES, 'UTF-8') ?> - <?= htmlspecialchars((string) $class->EndTime, ENT_QUOTES, 'UTF-8') ?></div>
+                <?php
                 $existsIn = false;
+                if (count($members) > 0) {
+                    ?>
+                    <div>Member(s):
+                    <?php
+                    for($i = 0; $i<count($members); $i++)
+                        $member = $members[$i];
+                        
+                        if($member->ProfileId == session()->get('profileId'))
+                            $existsIn = true;
+                        if($i == count($members) - 1){
+                            ?>
+                            <span> <?= htmlspecialchars((string) $member->FirstName, ENT_QUOTES, 'UTF-8') ?> <?= htmlspecialchars((string) $member->LastName, ENT_QUOTES, 'UTF-8') ?></span>
+                            <?php
+                        }  
+                        else{
+                            ?>
+                            <span><?= htmlspecialchars((string) $member->FirstName, ENT_QUOTES, 'UTF-8') ?> <?= htmlspecialchars((string) $member->LastName, ENT_QUOTES, 'UTF-8') ?>, </span>
+                            <?php
+                        }
+                    ?>
+                    </div>
+                    <div>Filled: 
+                        <?php
+                        if($class->TypeOfSession == "Group"){
+                            ?>
+                            <span> <?= (string)count($members) ."/". $class->Capacity ?> </span>
+                            <?php
+                        }
+                        else{
+                            ?>
+                            <span> <?= (string) count($members) . "/" . (string) 1 ?> </span>
+                            <?php
+                        }
+                }
+                else{
+                    ?> <div>Member(s): None</div> <?php
+                }
+                ?>
+                <?php if ((string) session('classId') === (string) $class->ClassId) { ?>
+                    <?php if (session()->has('error')) { ?>
+                        <p class="alert" role="alert"><?= htmlspecialchars((string) session('error'), ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php } ?>
+                    <?php if (session()->has('message')) { ?>
+                        <p role="status"><?= htmlspecialchars((string) session('message'), ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php } ?>
+                <?php } ?>
+                <?php
 
-                foreach ($members as $member) {
-                    if (isset($member->ProfileId) && (string) $member->ProfileId === (string) session('profileId')) {
-                        $existsIn = true;
+                if(count($members) < $class->Capacity && ($class->TypeOfSession == "Personal" ? (count($members) < 1 ? true: false): true)){
+                    if($existsIn){
+                        ?>
+                        <form method="POST" action="/healthManagementSystem/public/class">
+                            @csrf
+                            @method("DELETE")
+                            <input type="hidden" name="classId" value="<?= htmlspecialchars((string) $class->ClassId, ENT_QUOTES, 'UTF-8') ?>">
+                            <button type="submit" name="register" value="unregister">Unregister</button>
+                        </form>
+                        <?php
+                    }
+                    else{
+                        ?>
+                        <form method="POST" action="/healthManagementSystem/public/class">
+                            @csrf
+                            @method("PUT")
+                            <input type="hidden" name="classId" value="<?= htmlspecialchars((string) $class->ClassId, ENT_QUOTES, 'UTF-8') ?>">
+                            <button type="submit" name="register" value="register">Register</button>
+                        </form>
+                    <?php
                     }
                 }
-            @endphp
-
-            <section>
-                <h2>{{ $class->TypeOfSession }}</h2>
-                <p>Start: {{ $class->StartTime }}</p>
-                <p>End: {{ $class->EndTime }}</p>
-                <p>
-                    Filled: {{ count($members) }} /
-                    {{ $isGroup ? $class->Capacity : 1 }}
-                </p>
-
-                @if ($isGroup)
-                    <h3>Members</h3>
-                    <ul>
-                        @foreach ($members as $member)
-                            <li>{{ $member->FirstName }} {{ $member->LastName }}</li>
-                        @endforeach
-                    </ul>
-
-                    @if ((string) session('classId') === (string) $class->ClassId)
-                        @if (session()->has('error'))
-                            <p class="alert" role="alert">{{ session('error') }}</p>
-                        @endif
-                        @if (session()->has('message'))
-                            <p role="status">{{ session('message') }}</p>
-                        @endif
-                    @endif
-
-                    @if ($existsIn)
-                        <form method="POST" action="/healthManagementSystem/public/class">
-                            @csrf
-                            @method('DELETE')
-                            <input type="hidden" name="classId" value="{{ $class->ClassId }}">
-                            <button type="submit" name="register" value="unregister">Unregister for this class</button>
-                        </form>
-                    @else
-                        <form method="POST" action="/healthManagementSystem/public/class">
-                            @csrf
-                            @method('PUT')
-                            <input type="hidden" name="classId" value="{{ $class->ClassId }}">
-                            <button type="submit" name="register" value="register">Register for this class</button>
-                        </form>
-                    @endif
-                @endif
+                ?>
             </section>
-        @endforeach
-    @endif
+        <?php endforeach; ?>
+    <?php endif; ?>
 </div>
+*/

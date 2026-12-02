@@ -9,7 +9,10 @@
             <a href="/healthManagementSystem/public/classes">Classes</a>
             <a href='/healthManagementSystem/public/subscriptions'>Subscriptions</a>
         @elseif ($role === 'trainer')
+            <a href="/healthManagementSystem/public/schedule">Schedule</a>
+            <a href="/healthManagementSystem/public/lookup">Member Lookup</a>
         @elseif ($role === 'administrator')
+
         @endif
     </div>
 @endif

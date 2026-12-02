@@ -18,7 +18,30 @@ class ProfileService
             [$profileId]
         );
     }
+    public function getUpcomingClasses(int $profileId){
+        try{
+            $currentDate = now()->format('Y-m-d H:i:s');
 
+            $result = DB::select('SELECT "MemberClasses"."ProfileId", 
+                                "Classes"."ClassId", 
+                                "Classes"."RoomId", 
+                                "Classes"."TrainerId", 
+                                "Classes"."TypeOfSession", 
+                                "Classes"."StartTime", 
+                                "Classes"."EndTime" 
+                                FROM "Classes"
+                                INNER JOIN "MemberClasses" 
+                                ON "Classes"."ClassId" = "MemberClasses"."ClassId"
+                                WHERE "MemberClasses"."ProfileId" = ? AND "Classes"."StartTime" > ?
+                                ORDER BY "Classes"."StartTime"
+                                 ',
+                                 [$profileId, $currentDate]);
+            return $result;
+        }
+        catch(Throwable $e){
+            return redirect()->back()->with("error", $e->getMessage());
+        }
+    }
     public function getHealthMetrics(int $profileId): array
     {
         return DB::select(

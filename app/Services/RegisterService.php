@@ -11,26 +11,31 @@ class RegisterService
 {
     public function getClasses(){
         try{
+            $currentDate = now()->format('Y-m-d H:i:s');
+
             return DB::select(
-                'SELECT "Classes"."ClassId",
-                        "Classes"."TypeOfSession",
-                        "Classes"."StartTime",
-                        "Classes"."EndTime",
-                        "Profile"."ProfileId",
-                        "Profile"."FirstName",
-                        "Profile"."LastName",
-                        "Rooms"."Capacity"
-                 FROM "MemberClasses"
-                 INNER JOIN "Profile"
-                     ON "MemberClasses"."ProfileId" = "Profile"."ProfileId"
-                 INNER JOIN "Classes"
-                     ON "MemberClasses"."ClassId" = "Classes"."ClassId"
-                 INNER JOIN "Rooms"
-                     ON "Rooms"."RoomId" = "Classes"."RoomId"
-                 ORDER BY "Classes"."ClassId", "Classes"."StartTime"'
+                'SELECT 
+                "MemberClasses"."ProfileId", 
+                "Classes"."ClassId",
+                "Classes"."TypeOfSession", 
+                "Classes"."TrainerId",
+                "Classes"."RoomId", 
+                "Classes"."StartTime", 
+                "Classes"."EndTime", 
+                "Profile"."FirstName", 
+                "Profile"."LastName", 
+                "Rooms"."Capacity"
+                FROM "Classes" 
+                LEFT JOIN "MemberClasses" ON "Classes"."ClassId" = "MemberClasses"."ClassId" 
+                LEFT JOIN "Profile" ON "MemberClasses"."ProfileId" = "Profile"."ProfileId"
+                LEFT JOIN "Rooms" ON "Classes"."RoomId" = "Rooms"."RoomId"
+                WHERE "StartTime" > CAST(? AS DATE)
+                ORDER BY "Classes"."ClassId", "Classes"."StartTime"',
+                [$currentDate]
             );
         }
         catch (Throwable $e) {
+            //print_r($e->getMessage());
             abort(500, 'Internal Server Error');
         }
     }
@@ -60,24 +65,39 @@ class RegisterService
             
             $canInsert = false;
             if($result->TypeOfSession == "Personal"){
-                $canInsert = true;
+                $result = DB::select(
+                    'SELECT CASE
+                        WHEN(COUNT(*)) < 1 THEN \'good\'
+                        ELSE \'bad\'
+                     END AS "result"
+                     FROM "MemberClasses" 
+                     WHERE "MemberClasses"."ClassId" = ?', [$classId]
+                );
+
+                $result = $result[0];
+                
+                if($result->result == 'good'){
+                    $canInsert = true;
+                }
             }
             else if($result->TypeOfSession == "Group"){
                 // use < comparison since we haven't inserted it, yet, if it one lower than the capacity, then it will be = when we insert
                 $result = DB::select(
                     '
                     SELECT CASE
-                            WHEN (
-                                SELECT COUNT(*)
-                                FROM "MemberClasses" AS mc
-                                WHERE mc."ClassId" = c."ClassId"
-                            ) < r."Capacity" THEN \'good\'
-                            ELSE \'bad\'
-                        END AS "result"
+                        WHEN (
+                            SELECT COUNT(*)
+                            FROM "MemberClasses" AS mc
+                            WHERE mc."ClassId" = c."ClassId"
+                        ) < r."Capacity" THEN \'good\'
+                        ELSE \'bad\'
+                    END AS "result"
                     FROM "Classes" AS c
-                    INNER JOIN "Rooms" AS r ON r."RoomId" = c."RoomId"
+                    INNER JOIN "Rooms" AS r
+                        ON r."RoomId" = c."RoomId"
                     WHERE c."ClassId" = ?
-                    ', [$classId]
+                    ',
+                    [$classId]
                 );
                 //echo "Hello";
                 //dd($result);

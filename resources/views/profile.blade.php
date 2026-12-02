@@ -33,6 +33,31 @@
         </table>
         <a href='/healthManagementSystem/public/profile_info'>Update Profile Info</a>
     </div>
+    <div class='upcoming_classes'>
+        <h2>Upcoming Classes</h2>
+        @if(count($upcomingClasses) > 0)
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type Of Session</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($upcomingClasses as $upcomingClass)
+                        <tr>
+                            <td>{{$upcomingClass->TypeOfSession}}</td>
+                            <td>{{ $upcomingClass->StartTime }}</td>
+                            <td>{{ $upcomingClass->EndTime }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @else
+            <div>No upcoming classes</div>
+        @endif
+    </div>
     <div class='health_metrics'>
         <h2>Health Metrics</h2>
         <table>

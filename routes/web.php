@@ -4,6 +4,7 @@ use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\ScheduleController;
 use App\Http\Middleware\ValidateSignup;
 use App\Http\Middleware\ValidateLogin;
 use App\Http\Middleware\ValidateProfileHealthMetrics;
@@ -40,9 +41,12 @@ Route::post('/login', function(Request $request, AuthenticationController $Authe
     return $AuthenticationController->checkUser($request);
 })->middleware(ValidateLogin::class);
 
+Route::get('/dashboard', function(Request $request, DashboardController $DashboardController){
+    return $DashboardController->viewDashboard();
+});
 
 Route::get('/classes', function (Request $request, RegisterController $RegisterController) {
-    if(!$request->session()->has('role')){
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
     }
 
@@ -59,7 +63,7 @@ Route::get('/classes', function (Request $request, RegisterController $RegisterC
 })->name('classes');
 
 Route::put('/class', function (Request $request, RegisterController $RegisterController) {
-    if(!$request->session()->has('role')){
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
     }
 
@@ -75,7 +79,7 @@ Route::put('/class', function (Request $request, RegisterController $RegisterCon
     return $RegisterController->registerClass($request);
 });
 Route::delete('/class', function (Request $request, RegisterController $RegisterController) {
-    if(!$request->session()->has('role')){
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
     }
 
@@ -94,7 +98,7 @@ Route::delete('/class', function (Request $request, RegisterController $Register
 
 
 Route::get('/profile', function (Request $request, ProfileController $ProfileController) {
-    if(!$request->session()->has('role')){
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
     }
 
@@ -112,7 +116,7 @@ Route::get('/profile', function (Request $request, ProfileController $ProfileCon
 })->name('profile');
 
 Route::get('/subscriptions', function (Request $request, SubscriptionController $SubscriptionController) {
-    if(!$request->session()->has('role')){
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
     }
 
@@ -129,7 +133,7 @@ Route::get('/subscriptions', function (Request $request, SubscriptionController 
 })->name('subscriptions');
 
 Route::put('/subscriptions', function (Request $request, SubscriptionController $SubscriptionController) {
-    if(!$request->session()->has('role')){
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
     }
 
@@ -146,7 +150,7 @@ Route::put('/subscriptions', function (Request $request, SubscriptionController 
 });
 
 Route::delete('/subscriptions', function (Request $request, SubscriptionController $SubscriptionController) {
-    if(!$request->session()->has('role')){
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
     }
 
@@ -164,7 +168,7 @@ Route::delete('/subscriptions', function (Request $request, SubscriptionControll
 
 
 Route::get("/profile_info", function(Request $request, ProfileController $ProfileController){
-    if(!$request->session()->has('role')){
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
     }
 
@@ -181,7 +185,7 @@ Route::get("/profile_info", function(Request $request, ProfileController $Profil
 });
 
 Route::post("/profile_info", function(Request $request, ProfileController $ProfileController){
-    if(!$request->session()->has('role')){
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
     }
 
@@ -198,7 +202,7 @@ Route::post("/profile_info", function(Request $request, ProfileController $Profi
 })->middleware(ValidateProfileInfo::class);
 
 Route::post('/profile_health_metrics', function(Request $request, ProfileController $ProfileController){
-    if(!$request->session()->has('role')){
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
     }
 
@@ -214,7 +218,7 @@ Route::post('/profile_health_metrics', function(Request $request, ProfileControl
 })->middleware(ValidateProfileHealthMetrics::class);
 
 Route::post('/profile_fitness_goals', function(Request $request, ProfileController $ProfileController){
-    if(!$request->session()->has('role')){
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
     }
 
@@ -230,3 +234,20 @@ Route::post('/profile_fitness_goals', function(Request $request, ProfileControll
     return $ProfileController->storeProfileFitnessGoals($request);
 })->middleware(ValidateProfileFitnessGoals::class);
 
+Route::get("/schedule", function(Request $request, ScheduleController $ScheduleController){
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "trainer"){
+        abort(403);
+    }
+
+    $profileId = $request->session()->get('profileId');
+
+    if(!$profileId){
+        return redirect('/login');
+    }
+
+    return $ScheduleController->viewSchedule($profileId);
+})->name("schedule");
