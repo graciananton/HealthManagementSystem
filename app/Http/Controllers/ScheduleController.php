@@ -14,7 +14,13 @@ class ScheduleController extends Controller
     {
         return view('app', [
             'req' => 'schedule',
-            'schedule' => $this->scheduleService->getSchedule($profileId),
+            'schedule' => $this->scheduleService->getSchedule($profileId), 
+        ]);
+    }
+    public function viewLookup($profileId, $name){
+        return view('app', [
+            'req' => 'lookup',
+            'members' => $this->scheduleService->getMembers($profileId, $name), // profileId is the trainer Id
         ]);
     }
 }

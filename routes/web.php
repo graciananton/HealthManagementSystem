@@ -251,3 +251,40 @@ Route::get("/schedule", function(Request $request, ScheduleController $ScheduleC
 
     return $ScheduleController->viewSchedule($profileId);
 })->name("schedule");
+
+Route::get("/lookup", function(Request $request, ScheduleController $ScheduleController){
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "trainer"){
+        abort(403);
+    }
+
+    $profileId = $request->session()->get('profileId');
+
+    if(!$profileId){
+        return redirect('/login');
+    }
+
+    return $ScheduleController->viewLookup($profileId, '');
+})->name("schedule");
+// access name variable
+Route::get("/lookup/{name}", function(Request $request, ScheduleController $ScheduleController, string $name){
+
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "trainer"){
+        abort(403);
+    }
+
+    $profileId = $request->session()->get('profileId');
+
+    if(!$profileId){
+        return redirect('/login');
+    }
+
+    return $ScheduleController->viewLookup($profileId, $name);
+})->name("schedule");
