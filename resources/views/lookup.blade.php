@@ -1,3 +1,10 @@
+<div>
+    <form action="/healthManagementSystem/public/login" method='POST'>
+        @csrf
+        <label for='name'>Name</label>
+        <input type='text' name='name' value="{{ old('name') }}">
+    </form>
+</div>
 <table>
     <thead>
         <tr>
