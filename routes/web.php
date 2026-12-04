@@ -10,6 +10,7 @@ use App\Http\Middleware\ValidateLogin;
 use App\Http\Middleware\ValidateProfileHealthMetrics;
 use App\Http\Middleware\ValidateProfileInfo;
 use App\Http\Middleware\ValidateProfileFitnessGoals;
+use App\Http\Middleware\ValidateClass;
 use App\Http\Controllers\SubscriptionController;
 use App\Services\AuthenticationService;
 use Illuminate\Http\Request;
@@ -148,8 +149,8 @@ Route::put('/class', function (Request $request, RegisterController $RegisterCon
         return redirect('/login');
     }
 
-    return $RegisterController->storeClass($request);
-})->name('classes.store');
+    return $RegisterController->createClass($request);
+})->name('class')->middleware(ValidateClass::class);
 
 
 

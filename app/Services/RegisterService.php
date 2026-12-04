@@ -66,7 +66,7 @@ class RegisterService
         }
         
         $result = DB::select('SELECT * FROM "Rooms" 
-                            WHERE "RoomId" = ?', [$request->input('RoomId')]);
+                            WHERE "RoomId" = ?', [$request->input('roomId')]);
         
         if(count($result) != 1){
             return redirect()->back()->with("error", "Room Requested does not exist");
@@ -76,10 +76,17 @@ class RegisterService
                               WHERE "Classes"."RoomId" = ? 
                               AND "Classes"."StartTime" > CAST(? AS TIMESTAMP)
                               AND "Classes"."EndTime" > CAST(? AS TIMESTAMP)
-                             ', [$request->input('RoomId'), $request->input('startTime'), $request->input('endTime')]);
+                             ', [$request->input('roomId'), $request->input('startTime'), $request->input('endTime')]);
 
         if(count($result) > 0){
             return redirect()->back()->with("error", "Class does not exist");
+        }
+
+        $result = DB::insert('INSERT INTO "Classes"("TrainerId", "RoomId", "TypeOfSession", "StartTime", "EndTime") 
+                              VALUES (?, ?, ?, ?, ?)', [$request->input('trainerId'), $request->input('roomId'), $request->input('typeOfSession'), $request->input('startTime'), $request->input('endTime')]);
+
+        if(!$result){
+            return redirect()->back()->with('error', 'Failed to insert');
         }
 
         return redirect()->back()->with("message", "Created Class successfully");
