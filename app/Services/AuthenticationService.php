@@ -80,7 +80,21 @@ class AuthenticationService
 
         return $result;
     }
+    public function logout(){
+        $result = DB::select(
+            'SELECT * FROM "Profile" WHERE "ProfileId" = ?',
+            [session()->get('profileId')]
+        );
 
+        if(count($result) == 1){
+            session()->flush(); // removes all variables from the session
+            session()->invalidate(); // kills the session id
+            return redirect()->route('login')->with('message', 'Successfully logged out');
+        }
+        else{
+            return redirect()->back()->with('error', 'User does not exist or not logged in');
+        }
+    }
     private function addToSession($key, $value){
         session()->put($key, $value);
     }

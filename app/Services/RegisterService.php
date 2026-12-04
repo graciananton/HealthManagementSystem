@@ -4,12 +4,87 @@ namespace App\Services;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class RegisterService
 {
-    public function getClasses(){
+    public function getClasses(): array
+    {
+        try {
+            $currentDate = now()->format('Y-m-d H:i:s');
+
+            return DB::select(
+                'SELECT
+                    "Profile"."FirstName",
+                    "Profile"."LastName",
+                    "Classes"."TypeOfSession",
+                    "Classes"."StartTime",
+                    "Classes"."EndTime",
+                    "Rooms"."Capacity"
+                 FROM "Classes"
+                 INNER JOIN "Rooms" ON "Classes"."RoomId" = "Rooms"."RoomId"
+                 INNER JOIN "Profile" ON "Classes"."TrainerId" = "Profile"."ProfileId"
+                 WHERE "Classes"."StartTime" > CAST(? AS DATE)
+                 ORDER BY "Classes"."StartTime"',
+                [$currentDate]
+            );
+        } catch (Throwable $e) {
+
+            abort(500, 'Internal Server Error');
+        }
+    }
+    public function getRooms(){
+        try{
+            return DB::select(
+                'SELECT * FROM "Rooms"'
+            );  
+        }
+        catch (Throwable $e){
+            abort(500, 'Internal Service Error');
+        }
+    }
+    public function getTrainers(): array
+    {
+        try {
+            return DB::select(
+                'SELECT * FROM "Profile" WHERE "Role" = ?',
+                ['trainer']
+            );
+        } catch (Throwable $e) {
+            abort(500, 'Internal Server Error');
+        }
+    }
+
+    public function createClass(Request $request){
+        $result = DB::select('SELECT * FROM "Profile" 
+                            WHERE "role" = ? AND "ProfileId" = ?', ['trainer', $request->input('trainerId')]);
+        
+        if(count($result) != 1){
+            return redirect()->back()->with("error", "Trainer Requested does not exist");
+        }
+        
+        $result = DB::select('SELECT * FROM "Rooms" 
+                            WHERE "RoomId" = ?', [$request->input('RoomId')]);
+        
+        if(count($result) != 1){
+            return redirect()->back()->with("error", "Room Requested does not exist");
+        }
+
+        $result = DB::select('SELECT * FROM "Classes" 
+                              WHERE "Classes"."RoomId" = ? 
+                              AND "Classes"."StartTime" > CAST(? AS TIMESTAMP)
+                              AND "Classes"."EndTime" > CAST(? AS TIMESTAMP)
+                             ', [$request->input('RoomId'), $request->input('startTime'), $request->input('endTime')]);
+
+        if(count($result) > 0){
+            return redirect()->back()->with("error", "Class does not exist");
+        }
+
+        return redirect()->back()->with("message", "Created Class successfully");
+    }    
+    public function getBookings(){
         try{
             $currentDate = now()->format('Y-m-d H:i:s');
 
@@ -39,8 +114,8 @@ class RegisterService
             abort(500, 'Internal Server Error');
         }
     }
-
-    public function registerClass(Request $request): RedirectResponse
+    
+    public function registerBooking(Request $request): RedirectResponse
     {
         // profileId
         // classId
@@ -141,7 +216,7 @@ class RegisterService
         }
     }
 
-    public function deleteClass(Request $request): RedirectResponse
+    public function deleteBooking(Request $request): RedirectResponse
     {
         // profileId
         // classId

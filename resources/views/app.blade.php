@@ -6,7 +6,9 @@
     </head>
     <body>
         <div class='root'>
-            @include("nav")
+            @if ($req !== 'login' && $req !== 'signup')
+                @include("nav")
+            @endif
             @include($req)
             
         </div>

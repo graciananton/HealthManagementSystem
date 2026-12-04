@@ -11,5 +11,6 @@ Array
 $2y$12$J2/ifuPnlgEhQBQrurPVlelk2e33bOfdXxE.QXzA5MklKJ4Nvjr4q -> 12 -> Gracian Anton (78Agracian)
 
 
-john@example.com -> SammZV8MmpS&^RRz
-david@example.com -> 8y!C=WMA7viO1K)w
+john@example.com -> SammZV8MmpS&^RRz - member
+david@example.com -> 8y!C=WMA7viO1K)w - trainer
+michael@example.com -> DqA@8hYMzP01wNiN - administrator

@@ -18,7 +18,7 @@ class ProfileService
             [$profileId]
         );
     }
-    public function getUpcomingClasses(int $profileId){
+    public function getUpcomingBookings(int $profileId){
         try{
             $currentDate = now()->format('Y-m-d H:i:s');
 

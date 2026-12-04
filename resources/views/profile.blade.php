@@ -33,9 +33,9 @@
         </table>
         <a href='/healthManagementSystem/public/profile_info'>Update Profile Info</a>
     </div>
-    <div class='upcoming_classes'>
-        <h2>Upcoming Classes</h2>
-        @if(count($upcomingClasses) > 0)
+    <div class='upcoming_bookings'>
+        <h2>Upcoming Bookings</h2>
+        @if(count($upcomingBookings) > 0)
             <table>
                 <thead>
                     <tr>
@@ -45,17 +45,17 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($upcomingClasses as $upcomingClass)
+                    @foreach($upcomingBookings as $upcomingBooking)
                         <tr>
-                            <td>{{$upcomingClass->TypeOfSession}}</td>
-                            <td>{{ $upcomingClass->StartTime }}</td>
-                            <td>{{ $upcomingClass->EndTime }}</td>
+                            <td>{{$upcomingBooking->TypeOfSession}}</td>
+                            <td>{{ $upcomingBooking->StartTime }}</td>
+                            <td>{{ $upcomingBooking->EndTime }}</td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
         @else
-            <div>No upcoming classes</div>
+            <div>No upcoming bookings</div>
         @endif
     </div>
     <div class='health_metrics'>

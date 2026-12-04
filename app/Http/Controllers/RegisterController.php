@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\RegisterService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class RegisterController extends Controller
 {   
@@ -17,16 +18,36 @@ class RegisterController extends Controller
     public function viewClasses()
     {
         $classes = $this->RegisterService->getClasses();
-        return view("app", ['req' => 'classes', 'classes' => $classes]);
+
+        return view('app', ['req' => 'classes', 'classes' => $classes]);
     }
 
-    public function registerClass(Request $request): RedirectResponse
+    public function viewBookings()
     {
-        return $this->RegisterService->registerClass($request);
+        $bookings = $this->RegisterService->getBookings();
+        return view("app", ['req' => 'bookings', 'bookings' => $bookings]);
     }
-    public function deleteClass(Request $request): RedirectResponse
+
+    public function viewRegisterClass()
     {
-        return $this->RegisterService->deleteClass($request);
+        $rooms = $this->RegisterService->getRooms();
+        $trainers = $this->RegisterService->getTrainers();
+
+        return view('app', ['req' => 'class', 'rooms' => $rooms, 'trainers' => $trainers]);
+    }
+
+    public function storeClass(Request $request): RedirectResponse
+    {
+        return $this->RegisterService->createClass($request);
+    }
+
+    public function registerBooking(Request $request): RedirectResponse
+    {
+        return $this->RegisterService->registerBooking($request);
+    }
+    public function deleteBooking(Request $request): RedirectResponse
+    {
+        return $this->RegisterService->deleteBooking($request);
     }
 
 }

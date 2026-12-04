@@ -6,13 +6,15 @@
     <div class="nav">
         @if ($role === 'member')
             <a href="/healthManagementSystem/public/profile">Profile</a>
-            <a href="/healthManagementSystem/public/classes">Classes</a>
+            <a href="{{ route('bookings') }}">Bookings</a>
             <a href='/healthManagementSystem/public/subscriptions'>Subscriptions</a>
         @elseif ($role === 'trainer')
             <a href="/healthManagementSystem/public/schedule">Schedule</a>
             <a href="/healthManagementSystem/public/lookup">Member Lookup</a>
         @elseif ($role === 'administrator')
-
+            <a href="/healthManagementSystem/public/classes">Classes</a>
+            <a href="/healthManagementSystem/public/class">Register Class</a>
         @endif
+        <a href='/healthManagementSystem/public/logout'>Logout</a>
     </div>
 @endif

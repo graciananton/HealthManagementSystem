@@ -15,9 +15,16 @@ use App\Services\AuthenticationService;
 use Illuminate\Http\Request;
 
 // you cannot only put the dependency injection in the group() function
+/*
 Route::get('/', function(AuthenticationService $AuthenticationService){
     return $AuthenticationService->hashPasswords();
+});*/
+
+Route::get('/logout', function(Request $request, AuthenticationController $AuthenticationController) {
+    return $AuthenticationController->logout();
+
 });
+
 
 Route::get('/signup', function(Request $request) {
     return view('app', [
@@ -35,7 +42,7 @@ Route::get('/login', function(Request $request) {
         'req' => 'login',
         'request' => $request,
     ]);
-});
+})->name('login');
 
 Route::post('/login', function(Request $request, AuthenticationController $AuthenticationController) {
     return $AuthenticationController->checkUser($request);
@@ -45,7 +52,7 @@ Route::get('/dashboard', function(Request $request, DashboardController $Dashboa
     return $DashboardController->viewDashboard();
 });
 
-Route::get('/classes', function (Request $request, RegisterController $RegisterController) {
+Route::get('/bookings', function (Request $request, RegisterController $RegisterController) {
     if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
     }
@@ -59,41 +66,90 @@ Route::get('/classes', function (Request $request, RegisterController $RegisterC
         return redirect('/login');
     }
 
+    return $RegisterController->viewBookings();
+})->name('bookings');
+
+Route::put('/booking', function (Request $request, RegisterController $RegisterController) {
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "member"){
+        abort(403);
+    }
+
+    $profileId = $request->session()->get('profileId');
+    if (!$profileId) {
+        return redirect('/login');
+    }
+
+    return $RegisterController->registerBooking($request);
+})->name('bookings.store');
+Route::delete('/booking', function (Request $request, RegisterController $RegisterController) {
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "member"){
+        abort(403);
+    }
+
+    $profileId = $request->session()->get('profileId');
+    if (!$profileId) {
+        return redirect('/login');
+    }
+
+    return $RegisterController->deleteBooking($request);
+})->name('bookings.destroy');
+
+Route::get('/classes', function (Request $request, RegisterController $RegisterController) {
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if($request->session()->get('role') != "administrator"){
+        abort(403); 
+    }
+
+    $profileId = $request->session()->get('profileId');
+    if (!$profileId) {
+        return redirect('/login');
+    }
+
     return $RegisterController->viewClasses();
 })->name('classes');
+
+Route::get('/class', function (Request $request, RegisterController $RegisterController) {
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if ($request->session()->get('role') !== 'administrator') {
+        abort(403);
+    }
+
+    if (!$request->session()->get('profileId')) {
+        return redirect('/login');
+    }
+
+    return $RegisterController->viewRegisterClass();
+})->name('classes.register');
 
 Route::put('/class', function (Request $request, RegisterController $RegisterController) {
     if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
     }
 
-    if($request->session()->get('role') != "member"){
+    if ($request->session()->get('role') !== 'administrator') {
         abort(403);
     }
 
-    $profileId = $request->session()->get('profileId');
-    if (!$profileId) {
+    if (!$request->session()->get('profileId')) {
         return redirect('/login');
     }
 
-    return $RegisterController->registerClass($request);
-});
-Route::delete('/class', function (Request $request, RegisterController $RegisterController) {
-    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
-        return redirect('/login');
-    }
-
-    if($request->session()->get('role') != "member"){
-        abort(403);
-    }
-
-    $profileId = $request->session()->get('profileId');
-    if (!$profileId) {
-        return redirect('/login');
-    }
-
-    return $RegisterController->deleteClass($request);
-});
+    return $RegisterController->storeClass($request);
+})->name('classes.store');
 
 
 
@@ -279,6 +335,8 @@ Route::get("/lookup/{name}", function(Request $request, ScheduleController $Sche
     if($request->session()->get('role') != "trainer"){
         abort(403);
     }
+    
+    session()->put('name', $name);
 
     $profileId = $request->session()->get('profileId');
 
@@ -288,3 +346,4 @@ Route::get("/lookup/{name}", function(Request $request, ScheduleController $Sche
 
     return $ScheduleController->viewLookup($profileId, $name);
 })->name("schedule");
+

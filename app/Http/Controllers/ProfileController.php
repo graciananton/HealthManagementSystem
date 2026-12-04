@@ -23,7 +23,7 @@ class ProfileController extends Controller
             'profile' => $profile,
             'healthMetrics' => $this->profileService->getHealthMetrics($profileId),
             'fitnessGoals' => $this->profileService->getFitnessGoals($profileId),
-            'upcomingClasses' => $this->profileService->getUpcomingClasses($profileId),
+            'upcomingBookings' => $this->profileService->getUpcomingBookings($profileId),
         ]);
     }
     public function viewProfileInfo(int $profileId){

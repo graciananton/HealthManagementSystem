@@ -14,6 +14,9 @@ class AuthenticationController extends Controller
     public function __construct(AuthenticationService $AuthenticationService){
         $this->AuthenticationService = $AuthenticationService;
     }
+    public function logout(){
+        return $this->AuthenticationService->logout();
+    }
     public function saveUser(Request $request){
         $result = $this->AuthenticationService->saveUser($request);
 
@@ -61,7 +64,7 @@ class AuthenticationController extends Controller
             return redirect()->route('schedule');
         }
         if ($profile->Role === 'administrator') {
-            return redirect()->route('management');
+            return redirect()->route('classes');
         }  
 
         return redirect()->route('login')
