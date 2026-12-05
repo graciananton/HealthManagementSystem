@@ -8,6 +8,7 @@
                 <th>Start Time</th>
                 <th>End Time</th>
                 <th>Room Capacity</th>
+                <th>Update Class</th>
             </tr>
         </thead>
         <tbody>
@@ -18,6 +19,13 @@
                     <td>{{ $class->StartTime }}</td>
                     <td>{{ $class->EndTime }}</td>
                     <td>{{ $class->Capacity }}</td>
+                    <td>
+                        <form action="/healthManagementSystem/public/class/{{ $class->ClassId ?? null }}" method="POST">
+                            @csrf
+                            @method("PUT")
+                            <button type="submit">Update Class</button>
+                        </form>
+                    </td>
                 </tr>
             @empty
                 <tr>

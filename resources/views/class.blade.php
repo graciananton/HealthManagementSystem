@@ -1,6 +1,15 @@
 <div class="register-class">
     <h2>Create a Class</h2>
 
+    @php
+        $class = $class[0] ?? null;
+        $trainerId = old('trainerId', $class->TrainerId ?? '');
+        $roomId = old('roomId', $class->RoomId ?? '');
+        $typeOfSession = old('typeOfSession', $class->TypeOfSession ?? '');
+        $startTime = old('startTime', $class ? str_replace(' ', 'T', substr($class->StartTime, 0, 16)) : '');
+        $endTime = old('endTime', $class ? str_replace(' ', 'T', substr($class->EndTime, 0, 16)) : '');
+    @endphp
+
     @if (session('message'))
         <p role="status">{{ session('message') }}</p>
     @endif
@@ -17,7 +26,7 @@
         </div>
     @endif
 
-    <form action="/class" method="POST">
+    <form action="/healthManagementSystem/public/class/{{ $class->ClassId }}" method="POST">
         @csrf
         @method("PUT")
         <div>
@@ -25,7 +34,7 @@
             <select id="trainerId" name="trainerId" required>
                 <option value="">Select a trainer</option>
                 @foreach ($trainers as $trainer)
-                    <option value="{{ $trainer->ProfileId }}">
+                    <option value="{{ $trainer->ProfileId }}" @if ((string) $trainerId === (string) $trainer->ProfileId) selected @endif>
                         {{ $trainer->FirstName }} {{ $trainer->LastName }}
                     </option>
                 @endforeach
@@ -37,7 +46,7 @@
             <select id="roomId" name="roomId" required>
                 <option value="">Select a room</option>
                 @foreach ($rooms as $room)
-                    <option value="{{ $room->RoomId }}">
+                    <option value="{{ $room->RoomId }}" @if ((string) $roomId === (string) $room->RoomId) selected @endif>
                         Room {{ $room->RoomId }} (Capacity: {{ $room->Capacity }})
                     </option>
                 @endforeach
@@ -48,19 +57,19 @@
             <label for="typeOfSession">Session Type</label>
             <select id="typeOfSession" name="typeOfSession" required>
                 <option value="">Select a session type</option>
-                <option value="Personal">Personal</option>
-                <option value="Group">Group</option>
+                <option value="Personal" @if ($typeOfSession === 'Personal') selected @endif>Personal</option>
+                <option value="Group" @if ($typeOfSession === 'Group') selected @endif>Group</option>
             </select>
         </div>
 
         <div>
             <label for="startTime">Start Time</label>
-            <input type="datetime-local" id="startTime" name="startTime" value="{{ old('startTime') }}" required>
+            <input type="datetime-local" id="startTime" name="startTime" value="{{ $startTime }}" required>
         </div>
 
         <div>
             <label for="endTime">End Time</label>
-            <input type="datetime-local" id="endTime" name="endTime" value="{{ old('endTime') }}" required>
+            <input type="datetime-local" id="endTime" name="endTime" value="{{ $endTime }}" required>
         </div>
 
         <button type="submit">Create Class</button>

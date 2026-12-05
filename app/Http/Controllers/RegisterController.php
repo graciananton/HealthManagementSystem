@@ -28,12 +28,21 @@ class RegisterController extends Controller
         return view("app", ['req' => 'bookings', 'bookings' => $bookings]);
     }
 
-    public function viewRegisterClass()
+    public function viewRegisterClass($request)
     {
+        $classId = $request->route('classId');
+
+        if($classId == null){
+            $class = [];
+        }
+        else{
+            $class = $this->RegisterService->getClass($classId);
+        }
+
         $rooms = $this->RegisterService->getRooms();
         $trainers = $this->RegisterService->getTrainers();
 
-        return view('app', ['req' => 'class', 'rooms' => $rooms, 'trainers' => $trainers]);
+        return view('app', ['req' => 'class', 'rooms' => $rooms, 'trainers' => $trainers, 'class' => $class]);
     }
 
     public function createClass(Request $request): RedirectResponse

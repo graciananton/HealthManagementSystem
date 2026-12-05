@@ -133,8 +133,24 @@ Route::get('/class', function (Request $request, RegisterController $RegisterCon
         return redirect('/login');
     }
 
-    return $RegisterController->viewRegisterClass();
-})->name('classes.register');
+    return $RegisterController->viewRegisterClass($request);
+})->name('classes');
+
+Route::get('/class/{classId}', function (Request $request, RegisterController $RegisterController) {
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if ($request->session()->get('role') !== 'administrator') {
+        abort(403);
+    }
+
+    if (!$request->session()->get('profileId')) {
+        return redirect('/login');
+    }
+
+    return $RegisterController->viewRegisterClass($request);
+})->name('classes.classId');
 
 Route::put('/class', function (Request $request, RegisterController $RegisterController) {
     if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
@@ -151,6 +167,23 @@ Route::put('/class', function (Request $request, RegisterController $RegisterCon
 
     return $RegisterController->createClass($request);
 })->name('class')->middleware(ValidateClass::class);
+
+Route::put('/class/{classId}', function (Request $request, RegisterController $RegisterController) {
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if ($request->session()->get('role') !== 'administrator') {
+        abort(403);
+    }
+
+    if (!$request->session()->get('profileId')) {
+        return redirect('/login');
+    }
+
+    return $RegisterController->createClass($request);
+})->name('class')->middleware(ValidateClass::class);
+
 
 
 

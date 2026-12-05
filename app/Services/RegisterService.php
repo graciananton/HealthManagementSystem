@@ -17,6 +17,7 @@ class RegisterService
 
             return DB::select(
                 'SELECT
+                    "Classes"."ClassId",
                     "Profile"."FirstName",
                     "Profile"."LastName",
                     "Classes"."TypeOfSession",
@@ -58,39 +59,75 @@ class RegisterService
     }
 
     public function createClass(Request $request){
+        $classId = $request->route('classId');
+        
         $result = DB::select('SELECT * FROM "Profile" 
-                            WHERE "role" = ? AND "ProfileId" = ?', ['trainer', $request->input('trainerId')]);
+                            WHERE "Role" = ? AND "ProfileId" = ?', ['trainer', $request->input('trainerId')]);
         
         if(count($result) != 1){
-            return redirect()->back()->with("error", "Trainer Requested does not exist");
+            return redirect()->back()->with("error", "Trainer Requested does not exist")->withInput();
         }
         
         $result = DB::select('SELECT * FROM "Rooms" 
                             WHERE "RoomId" = ?', [$request->input('roomId')]);
         
         if(count($result) != 1){
-            return redirect()->back()->with("error", "Room Requested does not exist");
+            return redirect()->back()->with("error", "Room Requested does not exist")->withInput();
         }
 
-        $result = DB::select('SELECT * FROM "Classes" 
+
+       // dd($result);
+        $result = [];
+        if($classId == null){
+             $result = DB::select('SELECT * FROM "Classes"
                               WHERE "Classes"."RoomId" = ? 
-                              AND "Classes"."StartTime" > CAST(? AS TIMESTAMP)
-                              AND "Classes"."EndTime" > CAST(? AS TIMESTAMP)
+                              AND CAST(? AS TIMESTAMP) > "Classes"."StartTime" 
+                              AND CAST(? AS TIMESTAMP) < "Classes"."EndTime" 
                              ', [$request->input('roomId'), $request->input('startTime'), $request->input('endTime')]);
+            if(count($result) > 0){
+                return redirect()->back()->with("error", "Class already exist")->withInput();
+            }
+        }
+        else{
+            $result = DB::select('SELECT * FROM "Classes" WHERE "ClassId" = ?', [$classId]);
 
-        if(count($result) > 0){
-            return redirect()->back()->with("error", "Class does not exist");
+            if(count($result) == 0){
+                return redirect()->back()->with('error', 'Class does not exist to update and/or time out of bounds for room selected')->withInput();
+            }
         }
 
-        $result = DB::insert('INSERT INTO "Classes"("TrainerId", "RoomId", "TypeOfSession", "StartTime", "EndTime") 
-                              VALUES (?, ?, ?, ?, ?)', [$request->input('trainerId'), $request->input('roomId'), $request->input('typeOfSession'), $request->input('startTime'), $request->input('endTime')]);
+       // dd($classId, $request->input('trainerId'), $request->input('roomId'), $request->input('startTime'), $request->input('endTime'));
+        
+        $result = DB::table('Classes')->upsert(
+            [
+                [
+                 'ClassId' => (int) $classId ?? (int) $result[0]->ClassId,
+                 'TrainerId' => $request->input('trainerId'), 
+                 'RoomId' => $request->input('roomId'), 
+                 'TypeOfSession' => $request->input('typeOfSession'), 
+                 'StartTime' => $request->input('startTime'), 
+                 'EndTime' => $request->input('endTime'),
+                ],
+            ],
+            ['ClassId'],
+            ['TrainerId', 'RoomId', 'TypeOfSession', 'StartTime', 'EndTime']
+        );
 
-        if(!$result){
-            return redirect()->back()->with('error', 'Failed to insert');
+        if($result == 0){
+            return redirect()->back()->with('error', 'Failed to insert/update')->withInput();
         }
 
         return redirect()->back()->with("message", "Created Class successfully");
     }    
+    public function getClass($classId){
+        $result =  DB::select('SELECT * FROM "Classes" WHERE "ClassId" = ?', [$classId]);  
+
+        if(count($result) == 1){
+            return $result;
+        }
+
+        return [];
+    }
     public function getBookings(){
         try{
             $currentDate = now()->format('Y-m-d H:i:s');
