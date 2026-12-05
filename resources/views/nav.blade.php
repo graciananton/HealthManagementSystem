@@ -15,6 +15,7 @@
             <a href="/healthManagementSystem/public/classes">Classes</a>
             <a href="/healthManagementSystem/public/class">Register Class</a>
             <a href="/healthManagementSystem/public/equipmentIssues">Equipment Issues</a>
+            <a href="/healthManagementSystem/public/billings">Billings</a>
         @endif
         <a href='/healthManagementSystem/public/logout'>Logout</a>
     </div>

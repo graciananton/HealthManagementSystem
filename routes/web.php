@@ -12,8 +12,10 @@ use App\Http\Middleware\ValidateProfileInfo;
 use App\Http\Middleware\ValidateProfileFitnessGoals;
 use App\Http\Middleware\ValidateClass;
 use App\Http\Middleware\ValidateEquipmentIssue;
+use App\Http\Middleware\ValidateBilling;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\EquipmentController;
+use App\Http\Controllers\BillingController;
 use App\Services\AuthenticationService;
 use Illuminate\Http\Request;
 
@@ -272,6 +274,54 @@ Route::get('/equipmentIssues', function (Request $request, EquipmentController $
     return $EquipmentController->viewEquipmentIssues();
 })->name('equipmentIssues');
 
+Route::get('/billings', function (Request $request, BillingController $BillingController) {
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if ($request->session()->get('role') !== 'administrator') {
+        abort(403);
+    }
+
+    if (!$request->session()->get('profileId')) {
+        return redirect('/login');
+    }
+
+    return $BillingController->viewBillings();
+})->name('billings');
+
+Route::get('/billings/{billingId}', function (Request $request, BillingController $BillingController) {
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if ($request->session()->get('role') !== 'administrator') {
+        abort(403);
+    }
+
+    if (!$request->session()->get('profileId')) {
+        return redirect('/login');
+    }
+
+    return $BillingController->viewBilling($request->route('billingId'));
+})->name('billings.show');
+
+Route::put('/billings/{billingId}', function (Request $request, BillingController $BillingController) {
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if ($request->session()->get('role') !== 'administrator') {
+        abort(403);
+    }
+
+    if (!$request->session()->get('profileId')) {
+        return redirect('/login');
+    }
+
+    return $BillingController->updateBilling($request, $request->route('billingId'));
+})->name('billings.update')->middleware(ValidateBilling::class);
+
 Route::get('/equipmentIssue', function (Request $request, EquipmentController $EquipmentController) {
     if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
@@ -459,4 +509,5 @@ Route::get("/lookup/{name}", function(Request $request, ScheduleController $Sche
 
     return $ScheduleController->viewLookup($profileId, $name);
 })->name("schedule");
+
 
