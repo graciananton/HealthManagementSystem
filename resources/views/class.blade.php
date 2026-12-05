@@ -26,7 +26,12 @@
         </div>
     @endif
 
-    <form action="/healthManagementSystem/public/class/{{ $class->ClassId }}" method="POST">
+    @if (is_object($class) && property_exists($class, 'ClassId'))
+        <form action="/healthManagementSystem/public/class/{{ $class->ClassId }}" method="POST">
+    @else
+        <form action="/healthManagementSystem/public/class" method="POST">
+            
+    @endif
         @csrf
         @method("PUT")
         <div>

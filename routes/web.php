@@ -11,7 +11,9 @@ use App\Http\Middleware\ValidateProfileHealthMetrics;
 use App\Http\Middleware\ValidateProfileInfo;
 use App\Http\Middleware\ValidateProfileFitnessGoals;
 use App\Http\Middleware\ValidateClass;
+use App\Http\Middleware\ValidateEquipmentIssue;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\EquipmentController;
 use App\Services\AuthenticationService;
 use Illuminate\Http\Request;
 
@@ -153,6 +155,7 @@ Route::get('/class/{classId}', function (Request $request, RegisterController $R
 })->name('classes.classId');
 
 Route::put('/class', function (Request $request, RegisterController $RegisterController) {
+    
     if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
         return redirect('/login');
     }
@@ -164,9 +167,8 @@ Route::put('/class', function (Request $request, RegisterController $RegisterCon
     if (!$request->session()->get('profileId')) {
         return redirect('/login');
     }
-
     return $RegisterController->createClass($request);
-})->name('class')->middleware(ValidateClass::class);
+})->name('class');
 
 Route::put('/class/{classId}', function (Request $request, RegisterController $RegisterController) {
     if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
@@ -182,10 +184,7 @@ Route::put('/class/{classId}', function (Request $request, RegisterController $R
     }
 
     return $RegisterController->createClass($request);
-})->name('class')->middleware(ValidateClass::class);
-
-
-
+})->name('class.classId')->middleware(ValidateClass::class);
 
 Route::get('/profile', function (Request $request, ProfileController $ProfileController) {
     if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
@@ -256,6 +255,86 @@ Route::delete('/subscriptions', function (Request $request, SubscriptionControll
     return $SubscriptionController->deleteSubscription($request);
 });
 
+
+Route::get('/equipmentIssues', function (Request $request, EquipmentController $EquipmentController) {
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if ($request->session()->get('role') !== 'administrator') {
+        abort(403);
+    }
+
+    if (!$request->session()->get('profileId')) {
+        return redirect('/login');
+    }
+
+    return $EquipmentController->viewEquipmentIssues();
+})->name('equipmentIssues');
+
+Route::get('/equipmentIssue', function (Request $request, EquipmentController $EquipmentController) {
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if ($request->session()->get('role') !== 'administrator') {
+        abort(403);
+    }
+
+    if (!$request->session()->get('profileId')) {
+        return redirect('/login');
+    }
+
+    return $EquipmentController->viewEquipmentIssue();
+})->name('equipmentIssue.create');
+
+Route::post('/equipmentIssue', function (Request $request, EquipmentController $EquipmentController) {
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if ($request->session()->get('role') !== 'administrator') {
+        abort(403);
+    }
+
+    if (!$request->session()->get('profileId')) {
+        return redirect('/login');
+    }
+
+    return $EquipmentController->createEquipmentIssue($request);
+})->name('equipmentIssue.store')->middleware(ValidateEquipmentIssue::class);
+
+Route::get('/equipmentIssues/{issueId}', function (Request $request, EquipmentController $EquipmentController) {
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if ($request->session()->get('role') !== 'administrator') {
+        abort(403);
+    }
+
+    if (!$request->session()->get('profileId')) {
+        return redirect('/login');
+    }
+
+    return $EquipmentController->viewEquipmentIssue($request->route('issueId'));
+})->name('equipmentIssue');
+
+Route::put('/equipmentIssues/{issueId}', function (Request $request, EquipmentController $EquipmentController) {
+    if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
+        return redirect('/login');
+    }
+
+    if ($request->session()->get('role') !== 'administrator') {
+        abort(403);
+    }
+
+    if (!$request->session()->get('profileId')) {
+        return redirect('/login');
+    }
+
+    return $EquipmentController->updateEquipmentIssue($request, $request->route('issueId'));
+})->name('equipmentIssue.update')->middleware(ValidateEquipmentIssue::class);
 
 Route::get("/profile_info", function(Request $request, ProfileController $ProfileController){
     if (!$request->session()->has('role') || !$request->session()->has('profileId')) {
