@@ -1,0 +1,278 @@
+
+TRUNCATE TABLE "Billings" RESTART IDENTITY CASCADE;
+TRUNCATE TABLE "Classes" RESTART IDENTITY CASCADE;
+TRUNCATE TABLE "Equipment" RESTART IDENTITY CASCADE;
+TRUNCATE TABLE "FitnessGoals" RESTART IDENTITY CASCADE;
+TRUNCATE TABLE "HealthMetrics" RESTART IDENTITY CASCADE;
+TRUNCATE TABLE "Issues" RESTART IDENTITY CASCADE;
+TRUNCATE TABLE "Magazines" RESTART IDENTITY CASCADE;
+TRUNCATE TABLE "MemberClasses" RESTART IDENTITY CASCADE;
+TRUNCATE TABLE "Profile" RESTART IDENTITY CASCADE;
+TRUNCATE TABLE "ProfileSubscription" RESTART IDENTITY CASCADE;
+TRUNCATE TABLE "Rooms" RESTART IDENTITY CASCADE;
+TRUNCATE TABLE "sessions" RESTART IDENTITY CASCADE;
+TRUNCATE TABLE "Subscription" RESTART IDENTITY CASCADE;
+
+
+INSERT INTO "FitnessGoals" (
+    "ProfileId",
+    "Date",
+    "FatPercentage",
+    "Weight",
+    "Role"
+)
+VALUES
+    -- Member 1: John Smith
+    (1, '2026-07-01', 25.00, 90.00, 'member'),
+    (1, '2026-08-01', 23.50, 87.50, 'member'),
+    (1, '2026-09-01', 22.00, 85.00, 'member'),
+    (1, '2026-10-01', 20.50, 82.50, 'member'),
+    (1, '2026-11-01', 19.00, 80.00, 'member'),
+
+    -- Member 2: Sarah Wilson
+    (2, '2026-07-01', 30.00, 75.00, 'member'),
+    (2, '2026-08-01', 28.50, 73.00, 'member'),
+    (2, '2026-09-01', 27.00, 71.00, 'member'),
+    (2, '2026-10-01', 25.50, 69.00, 'member'),
+    (2, '2026-11-01', 24.00, 67.00, 'member');
+
+INSERT INTO "HealthMetrics" (
+    "ProfileId",
+    "Date",
+    "Weight",
+    "Height",
+    "HeartRate",
+    "FatPercentage"
+)
+VALUES
+    -- Member 1: John Smith
+    (1, '2026-08-01', 90.50, 180.00, 82, 25.50),
+    (1, '2026-09-01', 88.20, 180.00, 79, 24.00),
+    (1, '2026-10-01', 84.80, 180.00, 76, 22.30),
+    (1, '2026-11-01', 83.10, 180.00, 73, 21.00),
+    (1, '2026-12-01', 79.80, 180.00, 70, 18.80),
+
+    -- Member 2: Sarah Wilson
+    (2, '2026-08-01', 75.80, 165.00, 85, 30.50),
+    (2, '2026-09-01', 73.40, 165.00, 81, 29.00),
+    (2, '2026-10-01', 70.80, 165.00, 78, 26.80),
+    (2, '2026-11-01', 69.50, 165.00, 75, 25.80),
+    (2, '2026-12-01', 66.70, 165.00, 72, 23.70);
+    
+INSERT INTO "Subscription" (
+    "Category",
+    "ReleaseFrequency"
+)
+VALUES
+    ('Fitness and Exercise', 'Weekly'),
+    ('Nutrition and Diet', 'Monthly'),
+    ('Strength Training', 'Weekly'),
+    ('Health and Wellness', 'Monthly'),
+    ('Weight Management', 'Biweekly'),
+    ('Yoga and Flexibility', 'Monthly');
+
+    INSERT INTO "ProfileSubscription" (
+    "ProfileId",
+    "SubscriptionId"
+)
+VALUES
+    -- John Smith
+    (1, 1),
+    (1, 3),
+    (1, 5),
+
+    -- Sarah Wilson
+    (2, 2),
+    (2, 4),
+    (2, 5),
+    (2, 6);
+
+INSERT INTO "Magazines" (
+    "SubscriptionId",
+    "ReleaseDate",
+    "Title",
+    "Content"
+)
+VALUES
+    -- Subscription 1: Fitness and Exercise (Weekly)
+    (1, '2026-11-07', 'Building a Fitness Routine',
+     'Learn how to establish a consistent exercise routine and improve your overall fitness.'),
+
+    (1, '2026-11-14', 'Improving Cardiovascular Endurance',
+     'Discover exercises that improve cardiovascular endurance and physical performance.'),
+
+    -- Subscription 2: Nutrition and Diet (Monthly)
+    (2, '2026-10-01', 'Balanced Nutrition',
+     'Explore the importance of proteins, carbohydrates, fats, vitamins and minerals.'),
+
+    (2, '2026-11-01', 'Healthy Meal Planning',
+     'Learn how to prepare balanced meals and develop sustainable eating habits.'),
+
+    -- Subscription 3: Strength Training (Weekly)
+    (3, '2026-11-07', 'Introduction to Strength Training',
+     'Learn fundamental strength training exercises and proper lifting techniques.'),
+
+    (3, '2026-11-14', 'Progressive Overload',
+     'Understand how gradually increasing resistance can improve muscular strength.'),
+
+    -- Subscription 4: Health and Wellness (Monthly)
+    (4, '2026-10-01', 'The Importance of Sleep',
+     'Discover how sleep supports physical recovery and mental well-being.'),
+
+    (4, '2026-11-01', 'Managing Everyday Stress',
+     'Explore practical techniques for managing stress and improving overall wellness.'),
+
+    -- Subscription 5: Weight Management (Biweekly)
+    (5, '2026-11-01', 'Setting Realistic Weight Goals',
+     'Learn how to establish sustainable and achievable weight management goals.'),
+
+    (5, '2026-11-15', 'Tracking Your Fitness Progress',
+     'Understand how weight and body composition measurements can help track progress.'),
+
+    -- Subscription 6: Yoga and Flexibility (Monthly)
+    (6, '2026-10-01', 'Yoga for Beginners',
+     'Learn basic yoga poses and breathing techniques.'),
+
+    (6, '2026-11-01', 'Improving Mobility and Flexibility',
+     'Discover stretching exercises that support flexibility and joint mobility.');
+    
+INSERT INTO "ProfileSubscription" (
+    "ProfileId",
+    "SubscriptionId"
+)
+VALUES
+    -- John Smith (Member)
+    (1, 1),
+    (1, 3),
+
+    -- Sarah Wilson (Member)
+    (2, 2),
+
+    -- David Brown (Trainer)
+    (3, 3),
+
+    -- Emily Jones (Trainer)
+    (4, 6);
+
+
+INSERT INTO "Billings" (
+    "ProfileId",
+    "AmountDue",
+    "PaymentMethod",
+    "Status",
+    "Date"
+)
+VALUES
+    -- Members
+    (1, 49.99, 'Credit Card', 'Paid', '2026-10-01'),
+    (1, 49.99, 'Credit Card', 'Pending', '2026-11-01'),
+    (2, 59.99, 'Debit Card', 'Paid', '2026-11-01'),
+
+    -- Trainers
+    (3, 29.99, 'Debit Card', 'Paid', '2026-10-15'),
+    (4, 29.99, 'Credit Card', 'Overdue', '2026-11-15');
+
+
+INSERT INTO "Rooms" ("Capacity")
+VALUES
+    (15),
+    (20),
+    (25),
+    (30),
+    (50);
+
+INSERT INTO "Equipment" (
+    "RoomId",
+    "Name",
+    "Category"
+)
+VALUES
+    -- Room 1
+    (1, 'Treadmill', 'Cardio'),
+    (1, 'Dumbbells', 'Strength'),
+    (1, 'Yoga Mat', 'Flexibility'),
+
+    -- Room 2
+    (2, 'Stationary Bike', 'Cardio'),
+    (2, 'Bench Press', 'Strength'),
+    (2, 'Medicine Ball', 'Functional Training'),
+
+    -- Room 3
+    (3, 'Rowing Machine', 'Cardio'),
+    (3, 'Squat Rack', 'Strength'),
+    (3, 'Foam Roller', 'Recovery'),
+
+    -- Room 4
+    (4, 'Elliptical Machine', 'Cardio'),
+    (4, 'Resistance Bands', 'Flexibility'),
+    (4, 'Kettlebells', 'Functional Training'),
+
+    -- Room 5
+    (5, 'Leg Press Machine', 'Strength'),
+    (5, 'Balance Board', 'Functional Training'),
+    (5, 'Massage Gun', 'Recovery');
+
+
+INSERT INTO "Classes" (
+    "TrainerId",
+    "RoomId",
+    "TypeOfSession",
+    "StartTime",
+    "EndTime"
+)
+VALUES
+    -- Room 1
+    (3, 1, 'Cardio Training', '2026-11-02 09:00:00', '2026-11-02 10:00:00'),
+    (4, 1, 'Yoga', '2026-11-02 11:00:00', '2026-11-02 12:00:00'),
+
+    -- Room 2
+    (3, 2, 'Strength Training', '2026-11-03 09:00:00', '2026-11-03 10:00:00'),
+    (4, 2, 'Functional Training', '2026-11-03 11:00:00', '2026-11-03 12:00:00'),
+
+    -- Room 3
+    (3, 3, 'Resistance Training', '2026-11-04 09:00:00', '2026-11-04 10:00:00'),
+    (4, 3, 'Muscle Recovery', '2026-11-04 11:00:00', '2026-11-04 12:00:00'),
+
+    -- Room 4
+    (3, 4, 'Endurance Training', '2026-11-05 09:00:00', '2026-11-05 10:00:00'),
+    (4, 4, 'Flexibility Training', '2026-11-05 11:00:00', '2026-11-05 12:00:00'),
+
+    -- Room 5
+    (3, 5, 'Lower Body Strength', '2026-11-06 09:00:00', '2026-11-06 10:00:00'),
+    (4, 5, 'Balance and Mobility', '2026-11-06 11:00:00', '2026-11-06 12:00:00');
+
+
+INSERT INTO "MemberClasses" (
+    "ProfileId",
+    "ClassId"
+)
+VALUES
+    -- John Smith (Member)
+    (1, 1),
+    (1, 3),
+    (1, 5),
+    (1, 7),
+    (1, 9),
+
+    -- Sarah Wilson (Member)
+    (2, 2),
+    (2, 4),
+    (2, 6),
+    (2, 8),
+    (2, 10);
+
+INSERT INTO "Issues" (
+    "ProfileId",
+    "EquipmentId",
+    "Issue",
+    "Status"
+)
+VALUES
+    -- Members
+    (1, 1, 'Treadmill belt slips during use.', 'Open'),
+    (2, 5, 'Bench press has a loose adjustment pin.', 'In Progress'),
+    (1, 7, 'Rowing machine display is not working.', 'Resolved'),
+
+    -- Trainer
+    (3, 11, 'Resistance bands show signs of tearing.', 'Open'),
+    (3, 15, 'Massage gun is not charging.', 'Resolved');
