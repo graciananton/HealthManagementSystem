@@ -19,7 +19,6 @@
                 <th>Room Id</th>
                 <th>Room Capacity</th>
                 <th>Update Class</th>
-                <th>Delete Class</th>
             </tr>
         </thead>
         <tbody>
@@ -36,13 +35,6 @@
                             @csrf
                             @method("GET")
                             <button type="submit">Update Class</button>
-                        </form>
-                    </td>
-                    <td>
-                        <form action="/healthManagementSystem/public/index.php/class/{{ $class->ClassId }}" method="POST">
-                            @csrf
-                            @method("DELETE")
-                            <button type="submit">Delete Class</button>
                         </form>
                     </td>
                 </tr>

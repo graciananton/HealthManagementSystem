@@ -28,7 +28,7 @@
 
         <div>
             <label for="date">Date</label>
-            <input id="date" type="date" name="date" value="{{ old('date', $billing->Date) }}" disabled required>
+            <input id="date" type="date" name="date" value="{{ old('date', $billing->Date) }}" required>
         </div>
 
         <button type="submit">Update</button>
